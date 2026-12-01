@@ -20,6 +20,11 @@ sealed interface Destination {
   }
 
   @Serializable
+  data class BookDetails(val bookId: BookId) : Compose {
+    override val trackingName: String get() = "BookDetails"
+  }
+
+  @Serializable
   data class CoverFromInternet(val bookId: BookId) : Compose {
     override val trackingName: String get() = "CoverFromInternet"
   }

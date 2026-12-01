@@ -40,23 +40,32 @@ internal fun SliderRow(
   isCustomBackground: Boolean,
   enabled: Boolean,
   onSeek: (Duration) -> Unit,
+  isCompact: Boolean = false,
+  allowDurationToggle: Boolean = true,
+  playbackSpeed: Float = 1F,
 ) {
   val surfaceColor = MaterialTheme.colorScheme.surface
   val isDark = isCustomBackground || (0.299f * surfaceColor.red + 0.587f * surfaceColor.green + 0.114f * surfaceColor.blue) < 0.5f
 
-  val labelColor = (if (isDark) Color.White else MaterialTheme.colorScheme.onSurface).copy(alpha = 0.85f)
+  val labelColor = (if (isDark) Color.White else MaterialTheme.colorScheme.onSurface).copy(
+    alpha = if (isCompact) 0.75f else 0.85f,
+  )
   val trackBackgroundColor = if (isDark) {
-    Color.White.copy(alpha = 0.22f)
+    Color.White.copy(alpha = if (isCompact) 0.18f else 0.22f)
   } else {
-    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isCompact) 0.6f else 0.7f)
   }
   val activeProgressColor = if (isDark) {
-    Color.White
+    Color.White.copy(alpha = if (isCompact) 0.88f else 1f)
   } else {
-    MaterialTheme.colorScheme.primary
+    MaterialTheme.colorScheme.primary.copy(alpha = if (isCompact) 0.85f else 1f)
   }
 
   var showTotalDuration by remember { mutableStateOf(false) }
+  val playbackAdjustedDuration = duration.atPlaybackSpeed(playbackSpeed)
+  val trackHeight = if (isCompact) 6.dp else 10.dp
+  val trackRadius = if (isCompact) 3.dp else 5.dp
+  val sliderHeight = if (isCompact) 18.dp else 22.dp
 
   Column(
     modifier = Modifier
@@ -83,17 +92,17 @@ internal fun SliderRow(
     Box(
       modifier = Modifier
         .fillMaxWidth()
-        .height(22.dp),
+        .height(sliderHeight),
       contentAlignment = Alignment.Center,
     ) {
       // Custom full-width track background
       Box(
         modifier = Modifier
           .fillMaxWidth()
-          .height(10.dp)
+          .height(trackHeight)
           .background(
             color = trackBackgroundColor,
-            shape = RoundedCornerShape(5.dp),
+            shape = RoundedCornerShape(trackRadius),
           ),
       )
 
@@ -101,7 +110,7 @@ internal fun SliderRow(
       Box(
         modifier = Modifier
           .fillMaxWidth()
-          .height(10.dp),
+          .height(trackHeight),
         contentAlignment = Alignment.CenterStart,
       ) {
         Box(
@@ -111,8 +120,8 @@ internal fun SliderRow(
             .background(
               color = activeProgressColor,
               shape = RoundedCornerShape(
-                topStart = 5.dp,
-                bottomStart = 5.dp,
+                topStart = trackRadius,
+                bottomStart = trackRadius,
                 topEnd = 0.dp,
                 bottomEnd = 0.dp,
               ),
@@ -153,23 +162,36 @@ internal fun SliderRow(
       // Left: Total elapsed
       Text(
         text = formatTime(currentDisplayTime.inWholeMilliseconds, duration.inWholeMilliseconds),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
+        style = if (isCompact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+        fontWeight = if (isCompact) FontWeight.Medium else FontWeight.SemiBold,
         color = labelColor,
       )
 
       // Right: Remaining OR Total duration (Toggleable)
       Text(
-        modifier = Modifier.clickable { showTotalDuration = !showTotalDuration },
-        text = if (showTotalDuration) {
-          formatTime(duration.inWholeMilliseconds, duration.inWholeMilliseconds)
-        } else {
-          "-${formatTime((duration - currentDisplayTime).inWholeMilliseconds, duration.inWholeMilliseconds)}"
+        modifier = Modifier.clickable(enabled = allowDurationToggle) {
+          showTotalDuration = !showTotalDuration
         },
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
+        text = if (allowDurationToggle && showTotalDuration) {
+          formatTime(
+            playbackAdjustedDuration.inWholeMilliseconds,
+            playbackAdjustedDuration.inWholeMilliseconds,
+          )
+        } else {
+          val remainingTime = (duration - currentDisplayTime).atPlaybackSpeed(playbackSpeed)
+          "-${formatTime(remainingTime.inWholeMilliseconds, playbackAdjustedDuration.inWholeMilliseconds)}"
+        },
+        style = if (isCompact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+        fontWeight = if (isCompact) FontWeight.Medium else FontWeight.SemiBold,
         color = labelColor,
       )
     }
   }
+}
+
+internal fun Duration.atPlaybackSpeed(playbackSpeed: Float): Duration {
+  require(playbackSpeed > 0F) {
+    "Playback speed must be positive"
+  }
+  return this / playbackSpeed.toDouble()
 }

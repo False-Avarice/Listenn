@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -51,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -61,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import de.clio.core.data.BookId
 import de.clio.core.data.BookSortOrder
@@ -251,7 +248,7 @@ internal fun GridBook(
   onMenuItemClick: (BookId, BottomSheetItem) -> Unit = { _, _ -> },
 ) {
   var menuExpanded by remember { mutableStateOf(false) }
-  val cardShape = RoundedCornerShape(8.dp)
+  val cardShape = MaterialTheme.shapes.medium
   Column(
     modifier = modifier
       .fillMaxWidth()
@@ -278,10 +275,8 @@ internal fun GridBook(
     ) {
       Text(
         text = book.author ?: "",
-        style = MaterialTheme.typography.labelMedium.copy(
-          fontSize = 15.sp,
-          fontWeight = FontWeight.Bold,
-        ),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
         minLines = 1,
         maxLines = 1,
@@ -292,10 +287,7 @@ internal fun GridBook(
 
       Text(
         text = book.name,
-        style = MaterialTheme.typography.bodySmall.copy(
-          fontSize = 12.5.sp,
-          lineHeight = 16.sp,
-        ),
+        style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         minLines = 1,
         maxLines = 1,
@@ -306,7 +298,7 @@ internal fun GridBook(
     Spacer(Modifier.height(4.dp))
 
     Surface(
-      shape = RoundedCornerShape(6.dp),
+      shape = MaterialTheme.shapes.small,
       shadowElevation = 3.dp,
       modifier = Modifier
         .fillMaxWidth()
@@ -317,7 +309,7 @@ internal fun GridBook(
         AsyncImage(
           modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(6.dp))
+            .clip(MaterialTheme.shapes.small)
             .sharedCoverElementModifier(book.id),
           contentScale = ContentScale.Crop,
           model = book.cover,
@@ -369,7 +361,7 @@ internal fun GridBook(
     ) {
       Text(
         text = book.remainingTime,
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -381,7 +373,7 @@ internal fun GridBook(
       ) {
         Text(
           text = "${(book.progress * 100).toInt()}%",
-          style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
+          style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
         )
@@ -391,7 +383,7 @@ internal fun GridBook(
             contentAlignment = Alignment.Center,
             modifier = Modifier
               .padding(start = 6.dp)
-              .clip(RoundedCornerShape(3.dp))
+              .clip(MaterialTheme.shapes.extraSmall)
               .clickable {
                 onBookMoreClick(book.id)
                 menuExpanded = true

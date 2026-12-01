@@ -499,6 +499,7 @@ private fun hsvToHex(
 }
 
 private val selectableThemeModes = listOf(
+  ThemeMode.Dynamic,
   ThemeMode.FollowSystem,
   ThemeMode.Light,
   ThemeMode.Dark,

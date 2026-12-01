@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -47,7 +46,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import de.clio.core.data.BookId
 import de.clio.core.data.BookSortOrder
@@ -266,10 +264,8 @@ internal fun ListBookRow(
                 ) {
                   Text(
                     text = book.author.toUpperCase(LocaleList.current),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                      fontSize = 12.5.sp,
-                      fontWeight = FontWeight.SemiBold,
-                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -366,9 +362,7 @@ internal fun ListBookRow(
             progress = book.progress,
             remainingTimeMaxLines = 1,
             progressMaxLines = 1,
-            textStyle = MaterialTheme.typography.labelLarge.copy(
-              fontSize = 13.5.sp,
-            ),
+            textStyle = MaterialTheme.typography.labelLarge,
             modifier = Modifier
               .fillMaxWidth()
               .padding(end = 8.dp),
@@ -395,7 +389,6 @@ private fun CoverImage(
   cover: String?,
   enableSharedTransition: Boolean = true,
 ) {
-  val cornerRadius = 4.dp
   AsyncImage(
     modifier = Modifier
       .padding(top = 8.dp, start = 8.dp, bottom = 8.dp)
@@ -403,7 +396,7 @@ private fun CoverImage(
       .then(
         if (enableSharedTransition) Modifier.sharedCoverElementModifier(bookId) else Modifier,
       )
-      .clip(RoundedCornerShape(cornerRadius)),
+      .clip(MaterialTheme.shapes.small),
     model = cover,
     onSuccess = { state ->
       val drawable = state.result.drawable

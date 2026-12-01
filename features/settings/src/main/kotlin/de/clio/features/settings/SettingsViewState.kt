@@ -46,7 +46,7 @@ data class SettingsViewState(
   companion object {
     fun preview(): SettingsViewState {
       return SettingsViewState(
-        themeMode = ThemeMode.FollowSystem,
+        themeMode = ThemeMode.Dynamic,
         customThemeColor = ThemeColor(),
         playbackBackgroundStyle = PlaybackBackgroundStyle.Solid,
         backButtonBehavior = BackButtonBehavior.BookOverview,

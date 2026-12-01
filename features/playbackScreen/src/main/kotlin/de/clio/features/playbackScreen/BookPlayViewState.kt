@@ -28,6 +28,7 @@ data class BookPlayViewState(
   val playerButtonVisibility: PlayerButtonVisibility = PlayerButtonVisibility(),
   val queueCount: Int = 0,
   val chapters: List<BookPlayChapter> = emptyList(),
+  val playbackSpeed: Float = 1F,
 ) {
 
   @Immutable
@@ -52,6 +53,9 @@ data class BookPlayViewState(
   init {
     require(duration > Duration.ZERO) {
       "Duration must be positive in $this"
+    }
+    require(playbackSpeed > 0F) {
+      "Playback speed must be positive in $this"
     }
   }
 }

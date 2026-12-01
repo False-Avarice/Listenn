@@ -17,6 +17,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -35,7 +36,6 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -209,7 +209,7 @@ internal fun BookmarkItem(
       Box(
         Modifier
           .fillMaxSize()
-          .background(Color.Red),
+          .background(MaterialTheme.colorScheme.errorContainer),
       ) {
         Icon(
           modifier = Modifier
@@ -217,7 +217,7 @@ internal fun BookmarkItem(
             .align(Alignment.CenterStart),
           imageVector = ClioIcons.Delete,
           contentDescription = stringResource(id = StringsR.string.common_action_delete),
-          tint = Color.White,
+          tint = MaterialTheme.colorScheme.onErrorContainer,
         )
       }
     },

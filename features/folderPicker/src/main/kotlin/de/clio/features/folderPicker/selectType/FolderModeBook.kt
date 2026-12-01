@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +28,7 @@ internal fun FolderModeBook(
         modifier = Modifier
           .aspectRatio(16F / 9F)
           .padding(start = 8.dp, end = 8.dp, top = 8.dp)
-          .clip(RoundedCornerShape(8.dp)),
+          .clip(MaterialTheme.shapes.medium),
         contentScale = ContentScale.Crop,
         painter = painterResource(id = UiR.drawable.album_art),
         contentDescription = null,

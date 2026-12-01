@@ -1,6 +1,7 @@
 ﻿plugins {
   id("de.clio.library")
   id("de.clio.compose")
+  alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.metro)
 }
 
@@ -17,6 +18,9 @@ dependencies {
 
   implementation(libs.lifecycle)
   implementation(libs.documentFile)
+  implementation(libs.bundles.retrofit)
+  implementation(libs.okhttp)
+  implementation(libs.serialization.json)
   implementation(libs.navigation3.ui)
 
   testImplementation(libs.bundles.testing.jvm)

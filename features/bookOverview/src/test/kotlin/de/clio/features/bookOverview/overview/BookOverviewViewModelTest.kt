@@ -297,6 +297,23 @@ class BookOverviewViewModelTest {
   }
 
   @Test
+  fun `clicking a book opens its details`() {
+    val navigator = mockk<Navigator>(relaxed = true)
+    val audiobook = book(name = "The Fellowship of the Ring")
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      navigator = navigator,
+    )
+
+    viewModel.onBookClick(audiobook.id)
+
+    verify(exactly = 1) {
+      navigator.goTo(Destination.BookDetails(audiobook.id))
+    }
+  }
+
+  @Test
   fun `dismissing moved dialog marks it shown and hides folder picker icon`() = runTest {
     val folderPickerMovedDialogShownStore = MemoryDataStore(false)
     val viewModel = viewModel(

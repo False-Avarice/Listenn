@@ -3,6 +3,7 @@
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import de.clio.core.data.BookId
+import de.clio.core.data.clearCatalogDetails
 import de.clio.core.data.repo.BookRepository
 import de.clio.features.bookOverview.bottomSheet.BottomSheetItem
 import de.clio.features.bookOverview.bottomSheet.BottomSheetItemViewModel
@@ -51,7 +52,12 @@ class EditBookTitleViewModel(private val repo: BookRepository) : BottomSheetItem
       check(state.confirmButtonEnabled)
       scope.launch {
         repo.updateBook(state.bookId) {
-          it.copy(name = state.title.trim())
+          val updated = it.copy(name = state.title.trim())
+          if (updated.name != it.name) {
+            updated.clearCatalogDetails()
+          } else {
+            updated
+          }
         }
       }
     }

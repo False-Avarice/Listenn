@@ -157,16 +157,6 @@ internal fun BookPlayContent(
           .weight(1F),
         verticalArrangement = Arrangement.Center,
       ) {
-        if (viewState.playerButtonVisibility.showChapterBar) {
-          ChapterTitleHeader(
-            chapterName = viewState.chapterName,
-            hasChapters = viewState.hasChapters,
-            isChaptersOpen = isChaptersOpen,
-            isCustomBackground = isCustomBackground,
-            enabled = !viewState.isLocked,
-            onToggleChapters = { isChaptersOpen = !isChaptersOpen },
-          )
-        }
         Box(
           modifier = Modifier
             .fillMaxWidth()
@@ -180,22 +170,38 @@ internal fun BookPlayContent(
               },
           ) {
             if (viewState.playerButtonVisibility.showChapterBar) {
-              ChapterSliderBar(
+              SliderRow(
+                duration = viewState.totalDuration,
+                playedTime = viewState.totalPlayedTime,
+                isCustomBackground = isCustomBackground,
+                enabled = !viewState.isLocked,
+                onSeek = onSeek,
+                isCompact = true,
+                playbackSpeed = viewState.playbackSpeed,
+              )
+              Spacer(modifier = Modifier.size(8.dp))
+              ChapterSliderRow(
+                chapterName = viewState.chapterName,
                 duration = viewState.duration,
                 playedTime = viewState.playedTime,
                 isCustomBackground = isCustomBackground,
                 enabled = !viewState.isLocked,
                 onSeek = onChapterSeek,
+                playbackSpeed = viewState.playbackSpeed,
+                hasChapters = viewState.hasChapters,
+                isChaptersOpen = isChaptersOpen,
+                onToggleChapters = { isChaptersOpen = !isChaptersOpen },
               )
-              Spacer(modifier = Modifier.size(12.dp))
+            } else {
+              SliderRow(
+                duration = viewState.totalDuration,
+                playedTime = viewState.totalPlayedTime,
+                isCustomBackground = isCustomBackground,
+                enabled = !viewState.isLocked,
+                onSeek = onSeek,
+                playbackSpeed = viewState.playbackSpeed,
+              )
             }
-            SliderRow(
-              duration = viewState.totalDuration,
-              playedTime = viewState.totalPlayedTime,
-              isCustomBackground = isCustomBackground,
-              enabled = !viewState.isLocked,
-              onSeek = onSeek,
-            )
             Spacer(modifier = Modifier.size(16.dp))
             PlaybackRow(
               playing = viewState.playing,
@@ -260,6 +266,16 @@ internal fun BookPlayContent(
         )
 
         if (viewState.playerButtonVisibility.showChapterBar) {
+          SliderRow(
+            duration = viewState.totalDuration,
+            playedTime = viewState.totalPlayedTime,
+            isCustomBackground = isCustomBackground,
+            enabled = !viewState.isLocked,
+            onSeek = onSeek,
+            isCompact = true,
+            playbackSpeed = viewState.playbackSpeed,
+          )
+          Spacer(modifier = Modifier.size(8.dp))
           ChapterSliderRow(
             chapterName = viewState.chapterName,
             duration = viewState.duration,
@@ -267,21 +283,21 @@ internal fun BookPlayContent(
             isCustomBackground = isCustomBackground,
             enabled = !viewState.isLocked,
             onSeek = onChapterSeek,
+            playbackSpeed = viewState.playbackSpeed,
             hasChapters = viewState.hasChapters,
             isChaptersOpen = isChaptersOpen,
             onToggleChapters = { isChaptersOpen = !isChaptersOpen },
           )
-
-          Spacer(modifier = Modifier.size(8.dp))
+        } else {
+          SliderRow(
+            duration = viewState.totalDuration,
+            playedTime = viewState.totalPlayedTime,
+            isCustomBackground = isCustomBackground,
+            enabled = !viewState.isLocked,
+            onSeek = onSeek,
+            playbackSpeed = viewState.playbackSpeed,
+          )
         }
-
-        SliderRow(
-          duration = viewState.totalDuration,
-          playedTime = viewState.totalPlayedTime,
-          isCustomBackground = isCustomBackground,
-          enabled = !viewState.isLocked,
-          onSeek = onSeek,
-        )
 
         Spacer(modifier = Modifier.size(16.dp))
         PlaybackRow(

@@ -242,6 +242,7 @@ class BookPlayViewModel(
       playerButtonVisibility = playerButtonVisibility,
       queueCount = queue.size,
       chapters = chapters,
+      playbackSpeed = book.content.playbackSpeed,
     )
   }
 

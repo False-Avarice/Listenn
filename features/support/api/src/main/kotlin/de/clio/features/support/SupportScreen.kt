@@ -26,7 +26,6 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -36,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
 import de.clio.core.ui.ClioTheme
-import de.clio.core.ui.VoiceBlue
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.navigation.BottomSheetNav
 import de.clio.navigation.Destination
@@ -99,8 +97,8 @@ private fun DonationContent(listener: SupportListener) {
       onClick = listener::openSupport,
       contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
       colors = ButtonDefaults.buttonColors(
-        containerColor = VoiceBlue,
-        contentColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
       ),
     ) {
       Icon(

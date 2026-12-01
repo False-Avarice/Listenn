@@ -380,7 +380,7 @@ class BookOverviewViewModel(
     if (selectedBookIds.isNotEmpty()) {
       toggleSelection(id)
     } else {
-      navigator.goTo(Destination.Playback(id))
+      navigator.goTo(Destination.BookDetails(id))
     }
   }
 

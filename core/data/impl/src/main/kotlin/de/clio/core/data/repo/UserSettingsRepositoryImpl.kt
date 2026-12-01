@@ -83,7 +83,7 @@ public class UserSettingsRepositoryImpl(
   private val scope: CoroutineScope = MainScope(dispatcherProvider)
 
   override val themeMode: StateFlow<ThemeMode> = themeModeStore.data
-    .stateIn(scope, SharingStarted.Eagerly, ThemeMode.FollowSystem)
+    .stateIn(scope, SharingStarted.Eagerly, ThemeMode.Dynamic)
 
   override val themeColor: StateFlow<ThemeColor> = themeColorStore.data
     .stateIn(scope, SharingStarted.Eagerly, ThemeColor())

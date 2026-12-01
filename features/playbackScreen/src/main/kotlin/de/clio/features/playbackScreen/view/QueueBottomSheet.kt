@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -378,7 +377,7 @@ private fun QueueBookItemRow(
   modifier: Modifier = Modifier,
   trailingContent: (@Composable () -> Unit)? = null,
 ) {
-  val shape = RoundedCornerShape(6.dp)
+  val shape = MaterialTheme.shapes.medium
   val backgroundColor = if (isSelected) {
     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
   } else {
@@ -413,7 +412,7 @@ private fun QueueBookItemRow(
     Box(
       modifier = Modifier
         .size(48.dp)
-        .clip(RoundedCornerShape(6.dp)),
+        .clip(MaterialTheme.shapes.small),
       contentAlignment = Alignment.Center,
     ) {
       AsyncImage(

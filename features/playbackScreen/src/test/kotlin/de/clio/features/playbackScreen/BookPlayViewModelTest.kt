@@ -302,13 +302,14 @@ class BookPlayViewModelTest {
         chapterId = persistedBook.chapters.first().id,
         positionMs = 1.minutes.inWholeMilliseconds,
         isPlaying = true,
-        playbackSpeed = 1F,
+        playbackSpeed = 1.5F,
       )
 
       val state = awaitItem()!!
       assertEquals(expected = true, actual = state.playing)
       assertEquals(expected = "Chapter Start", actual = state.chapterName)
       assertEquals(expected = 1.minutes, actual = state.playedTime)
+      assertEquals(expected = 1.5F, actual = state.playbackSpeed)
     }
   }
 

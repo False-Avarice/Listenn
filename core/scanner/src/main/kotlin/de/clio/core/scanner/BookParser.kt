@@ -4,6 +4,7 @@ import de.clio.core.data.Book
 import de.clio.core.data.BookContent
 import de.clio.core.data.BookId
 import de.clio.core.data.Chapter
+import de.clio.core.data.clearCatalogDetails
 import de.clio.core.data.repo.BookContentRepo
 import de.clio.core.data.repo.getOrPut
 import de.clio.core.data.toUri
@@ -58,8 +59,13 @@ internal class BookParser(
           name = cleanedName,
           narrator = existing.narrator ?: extractedNarrator,
         )
-        contentRepo.put(updated)
-        return updated
+        val content = if (updated.name != existing.name || updated.author != existing.author) {
+          updated.clearCatalogDetails()
+        } else {
+          updated
+        }
+        contentRepo.put(content)
+        return content
       }
       return existing
     }

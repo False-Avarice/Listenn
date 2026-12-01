@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.clio.core.data.BookId
 import de.clio.features.bookOverview.overview.BookOverviewCategory
 import de.clio.features.bookOverview.overview.BookOverviewItemViewState
@@ -132,16 +131,16 @@ private fun StatusFilterPill(
     onClick = onClick,
     shape = CircleShape,
     color = if (isSelected) {
-      MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+      MaterialTheme.colorScheme.secondaryContainer
     } else {
-      MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+      MaterialTheme.colorScheme.surfaceContainerLow
     },
     border = BorderStroke(
       width = 1.dp,
       color = if (isSelected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.60f)
+        MaterialTheme.colorScheme.secondary
       } else {
-        Color.Transparent
+        MaterialTheme.colorScheme.outlineVariant
       },
     ),
     modifier = modifier.height(32.dp),
@@ -156,7 +155,7 @@ private fun StatusFilterPill(
         style = MaterialTheme.typography.labelMedium,
         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
         color = if (isSelected) {
-          MaterialTheme.colorScheme.primary
+          MaterialTheme.colorScheme.onSecondaryContainer
         } else {
           MaterialTheme.colorScheme.onSurfaceVariant
         },
@@ -164,7 +163,7 @@ private fun StatusFilterPill(
       Surface(
         shape = CircleShape,
         color = if (isSelected) {
-          MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+          MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.12f)
         } else {
           MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
         },
@@ -172,10 +171,10 @@ private fun StatusFilterPill(
         Text(
           text = count.toString(),
           modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-          style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+          style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
           color = if (isSelected) {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.onSecondaryContainer
           } else {
             MaterialTheme.colorScheme.onSurfaceVariant
           },

@@ -216,12 +216,12 @@ internal fun StatisticsView(
                   Column(
                     modifier = Modifier
                       .weight(1f)
-                      .clip(RoundedCornerShape(10.dp))
+                      .clip(MaterialTheme.shapes.small)
                       .background(
                         if (isSelected) {
                           MaterialTheme.colorScheme.primaryContainer
                         } else {
-                          MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                          MaterialTheme.colorScheme.surfaceContainerLow
                         },
                       )
                       .clickable { viewModel.onYearClick(item.year) }
@@ -291,12 +291,12 @@ private fun SummarySection(
   val selectedYearData = viewState.selectedYearData
 
   Card(
-    shape = RoundedCornerShape(16.dp),
+    shape = MaterialTheme.shapes.large,
     modifier = Modifier
       .fillMaxWidth()
       .height(150.dp),
     colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ),
     border = null,
     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -554,10 +554,10 @@ private fun OverallSummaryContent(viewState: StatisticsViewState) {
 @Composable
 private fun MonthlyStatCard(item: StatisticsViewState.MonthlyStatItem) {
   Card(
-    shape = RoundedCornerShape(12.dp),
+    shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
     colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ),
   ) {
     Column(
@@ -600,10 +600,10 @@ private fun MonthlyStatCard(item: StatisticsViewState.MonthlyStatItem) {
 @Composable
 private fun BookStatCard(item: StatisticsViewState.BookStatItem) {
   Card(
-    shape = RoundedCornerShape(12.dp),
+    shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
     colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ),
   ) {
     Row(
@@ -615,7 +615,7 @@ private fun BookStatCard(item: StatisticsViewState.BookStatItem) {
       AsyncImage(
         modifier = Modifier
           .size(48.dp)
-          .clip(RoundedCornerShape(8.dp)),
+          .clip(MaterialTheme.shapes.small),
         model = item.coverUrl,
         placeholder = painterResource(id = UiR.drawable.album_art),
         error = painterResource(id = UiR.drawable.album_art),

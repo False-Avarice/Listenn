@@ -30,6 +30,11 @@ public data class BookContent(
   val part: String?,
   @ColumnInfo(defaultValue = "")
   public val equalizer: String = "",
+  val synopsis: String? = null,
+  val nextSeriesTitle: String? = null,
+  val openLibraryWorkKey: String? = null,
+  val openLibrarySeriesKey: String? = null,
+  val onlineDetailsFetchedAt: Long? = null,
 ) {
 
   @Ignore
@@ -45,3 +50,11 @@ public data class BookContent(
     }
   }
 }
+
+public fun BookContent.clearCatalogDetails(): BookContent = copy(
+  synopsis = null,
+  nextSeriesTitle = null,
+  openLibraryWorkKey = null,
+  openLibrarySeriesKey = null,
+  onlineDetailsFetchedAt = null,
+)

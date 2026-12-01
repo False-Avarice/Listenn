@@ -45,6 +45,20 @@
     <string name="book.edit.cover.file">Cover from the file system</string>
     <!-- Bottom-sheet item for choosing a cover from an internet search. -->
     <string name="book.edit.cover.internet">Cover from the Internet</string>
+    <string name="book.details.title">Book details</string>
+    <string name="book.details.play">Play audiobook</string>
+    <string name="book.details.byline.both">By %1$s - Narrated by %2$s</string>
+    <string name="book.details.by">By %s</string>
+    <string name="book.details.narrated_by">Narrated by %s</string>
+    <string name="book.details.synopsis">Synopsis</string>
+    <string name="book.details.loading">Loading book details...</string>
+    <string name="book.details.lookup_failed">Could not load book details. Check your connection and try again.</string>
+    <string name="book.details.no_synopsis">No synopsis is available for this title.</string>
+    <string name="book.details.retry_lookup">Search again</string>
+    <string name="book.details.next_in_series">Next in series</string>
+    <string name="book.details.no_next_title">No following title was found in the series.</string>
+    <string name="book.details.open_library_source">Source: Open Library</string>
+    <string name="book.details.not_found">This audiobook is no longer in your library.</string>
     <!-- Label for the editable book-name field and bottom-sheet item. -->
     <string name="book.edit.name.label">Name</string>
     <!-- Title for the dialog that edits a book title. -->
