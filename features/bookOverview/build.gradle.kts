@@ -18,6 +18,7 @@ dependencies {
 
   implementation(libs.lifecycle)
   implementation(libs.documentFile)
+  implementation(libs.palette)
   implementation(libs.bundles.retrofit)
   implementation(libs.okhttp)
   implementation(libs.serialization.json)
