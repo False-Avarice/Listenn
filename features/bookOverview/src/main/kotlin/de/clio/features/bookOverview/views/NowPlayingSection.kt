@@ -149,6 +149,8 @@ internal fun NowPlayingSection(
               if (isNotEmpty()) append(" • ")
               append(book.remainingTime)
             }
+            if (isNotEmpty()) append(" • ")
+            append("${(book.progress.coerceIn(0f, 1f) * 100).toInt()}%")
           }
           if (subtitle.isNotEmpty()) {
             Text(
