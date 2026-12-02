@@ -20,6 +20,9 @@ public enum class ThemeMode {
   @SerialName("Dynamic")
   Dynamic,
 
+  @SerialName("DynamicDark")
+  DynamicDark,
+
   @SerialName("CatppuccinMocha")
   CatppuccinMocha,
 

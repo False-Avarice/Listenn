@@ -51,7 +51,7 @@ public interface StoreModule {
     return factory.create(
       serializer = ThemeMode.serializer(),
       fileName = "themeMode",
-      defaultValue = ThemeMode.Dynamic,
+      defaultValue = ThemeMode.DynamicDark,
       migrations = listOf(
         LegacyDarkThemeMigration(application, sharedPreferences),
       ),

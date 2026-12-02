@@ -22,8 +22,9 @@ class OpenLibraryCatalog(private val api: OpenLibraryApi) {
     title: String,
     author: String?,
   ): CatalogDetails {
-    val search = request { api.search(title, author) }
-    val matchingWorks = search.docs.filter { it.title.normalized() == title.normalized() }
+    val catalogTitle = title.replaceFirst(Regex("^\\d+\\.\\s+"), "")
+    val search = request { api.search(catalogTitle, author) }
+    val matchingWorks = search.docs.filter { it.title.normalized() == catalogTitle.normalized() }
     val selectedWork = matchingWorks.firstOrNull { work ->
       author.isNullOrBlank() ||
         work.authors.isEmpty() ||

@@ -499,6 +499,7 @@ private fun hsvToHex(
 }
 
 private val selectableThemeModes = listOf(
+  ThemeMode.DynamicDark,
   ThemeMode.Dynamic,
   ThemeMode.FollowSystem,
   ThemeMode.Light,
@@ -594,7 +595,7 @@ private fun ThemeMode.previewColor(): Color {
     ThemeMode.Light -> Color(0xFFF5F5F5)
     ThemeMode.Dark -> Color(0xFF181C24)
     ThemeMode.Amoled -> Color(0xFF000000)
-    ThemeMode.Dynamic -> Color(0xFF3B5998)
+    ThemeMode.Dynamic, ThemeMode.DynamicDark -> Color(0xFF3B5998)
     ThemeMode.CatppuccinMocha -> Color(0xFF1E1E2E)
     ThemeMode.DarkGray, ThemeMode.ClassicYouTube -> Color(0xFF212121)
     ThemeMode.DarkPink -> Color(0xFF381537)
@@ -725,6 +726,7 @@ private fun ThemeMode.label(): String {
     ThemeMode.Dark -> stringResource(StringsR.string.settings_appearance_theme_dark)
     ThemeMode.Amoled -> stringResource(StringsR.string.settings_appearance_theme_amoled)
     ThemeMode.Dynamic -> stringResource(StringsR.string.settings_appearance_theme_dynamic)
+    ThemeMode.DynamicDark -> stringResource(StringsR.string.settings_appearance_theme_dynamic_dark)
     ThemeMode.CatppuccinMocha -> stringResource(StringsR.string.settings_appearance_theme_catppuccin_mocha)
     ThemeMode.DarkGray, ThemeMode.ClassicYouTube -> stringResource(StringsR.string.settings_appearance_theme_dark_gray)
     ThemeMode.DarkPink -> stringResource(StringsR.string.settings_appearance_theme_dark_pink)

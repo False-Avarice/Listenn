@@ -6,6 +6,7 @@ import de.clio.core.data.BookContent
 import de.clio.core.data.BookId
 import de.clio.core.data.repo.BookRepository
 import de.clio.core.logging.api.Logger
+import de.clio.core.scanner.EmbeddedBookSynopsis
 import de.clio.navigation.Destination
 import de.clio.navigation.Navigator
 import dev.zacsweers.metro.AppScope
@@ -28,6 +29,7 @@ import java.io.IOException
 class BookDetailsViewModel(
   private val bookRepository: BookRepository,
   private val catalog: OpenLibraryCatalog,
+  private val embeddedBookSynopsis: EmbeddedBookSynopsis,
   private val navigator: Navigator,
   dispatcherProvider: DispatcherProvider,
   @Assisted private val bookId: BookId,
@@ -65,12 +67,17 @@ class BookDetailsViewModel(
   private fun load(forceRefresh: Boolean = false) {
     loadJob?.cancel()
     loadJob = scope.launch {
-      val content = bookRepository.get(bookId)?.content
-      if (content == null) {
+      val savedBook = bookRepository.get(bookId)?.content
+      if (savedBook == null) {
         mutableState.value = BookDetailsViewState.NotFound
         return@launch
       }
 
+      val content = if (savedBook.synopsis == null) {
+        savedBook.copy(synopsis = embeddedBookSynopsis.read(savedBook.chapters.first()))
+      } else {
+        savedBook
+      }
       mutableState.value = BookDetailsViewState.Content(
         book = content,
         isLoading = false,
@@ -90,7 +97,7 @@ class BookDetailsViewModel(
         var savedContent: BookContent? = null
         bookRepository.updateBook(bookId) { current ->
           current.copy(
-            synopsis = details.synopsis,
+            synopsis = details.synopsis ?: current.synopsis ?: content.synopsis,
             nextSeriesTitle = details.nextSeriesTitle,
             openLibraryWorkKey = details.workKey,
             openLibrarySeriesKey = details.seriesKey,

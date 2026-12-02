@@ -22,7 +22,7 @@ interface OpenLibraryModule {
         chain.proceed(
           chain.request()
             .newBuilder()
-            .header("User-Agent", "Clio Audiobook Player (https://github.com/False-Avarice/clio-audiobook-player)")
+            .header("User-Agent", "Listenn (https://github.com/False-Avarice/Listenn)")
             .build(),
         )
       }

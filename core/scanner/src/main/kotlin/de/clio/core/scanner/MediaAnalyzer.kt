@@ -10,6 +10,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.metadata.id3.ChapterFrame
+import androidx.media3.extractor.metadata.id3.CommentFrame
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import androidx.media3.inspector.MetadataRetriever
@@ -63,6 +64,9 @@ internal class MediaAnalyzer(
               when (val entry = metadata.get(metadataIndex)) {
                 is TextInformationFrame -> visitText(entry, builder)
                 is ChapterFrame -> visitChapter(entry, builder)
+                is CommentFrame -> if (entry.description.isBlank() && builder.synopsis == null) {
+                  builder.synopsis = entry.text.trim().takeIf(String::isNotEmpty)
+                }
                 is VorbisComment -> visitVorbis(entry, builder)
                 is MdtaMetadataEntry -> visitMdta(entry, builder)
                 else -> Logger.d("Unknown metadata entry: $entry")
@@ -137,6 +141,9 @@ internal class MediaAnalyzer(
       key == "ALBUMARTIST" || key == "ALBUM_ARTIST" -> if (builder.artist.isNullOrBlank()) builder.artist = value
       key == "ALBUM" -> builder.album = value
       key == "TITLE" -> builder.title = value
+      key == "DESCRIPTION" || key == "COMMENT" -> if (builder.synopsis == null) {
+        builder.synopsis = value.trim().takeIf(String::isNotEmpty)
+      }
       key.startsWith("CHAPTER") -> {
         val withoutPrefix = key.removePrefix("CHAPTER")
         val isName = withoutPrefix.endsWith("NAME")

@@ -50,6 +50,23 @@ internal class OpenLibraryCatalogTest {
   }
 
   @Test
+  fun lookupIgnoresSeriesNumberPrefixInLocalTitle() {
+    val api = FakeOpenLibraryApi(
+      searchResponse = OpenLibrarySearchResponse(
+        docs = listOf(OpenLibrarySearchWork("/works/OL-TEST", "Descent of Angels", listOf("Mitchel Scanlon"))),
+      ),
+      workResponse = OpenLibraryWork(description = Json.parseToJsonElement(""""A journey to Caliban."""")),
+    )
+
+    val result = kotlinx.coroutines.runBlocking {
+      OpenLibraryCatalog(api).lookup("06. Descent of Angels", "Mitchel Scanlon")
+    }
+
+    assertEquals("Descent of Angels", api.searchedTitle)
+    assertEquals("A journey to Caliban.", result.synopsis)
+  }
+
+  @Test
   fun lookupDoesNotSelectAWorkWhenTheTitleDoesNotMatchExactly() {
     val api = FakeOpenLibraryApi(
       searchResponse = OpenLibrarySearchResponse(
@@ -101,12 +118,18 @@ internal class OpenLibraryCatalogTest {
     private val seriesResponse: OpenLibrarySeriesSeeds = OpenLibrarySeriesSeeds(),
   ) : OpenLibraryApi {
 
+    var searchedTitle: String? = null
+      private set
+
     override suspend fun search(
       title: String,
       author: String?,
       fields: String,
       limit: Int,
-    ): OpenLibrarySearchResponse = searchResponse
+    ): OpenLibrarySearchResponse {
+      searchedTitle = title
+      return searchResponse
+    }
 
     override suspend fun work(workId: String): OpenLibraryWork = workResponse
 

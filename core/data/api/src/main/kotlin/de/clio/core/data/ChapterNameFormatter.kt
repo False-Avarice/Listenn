@@ -135,7 +135,7 @@ public fun isAlbumOrBookTitle(
     val cleanBase = fileName.replace(Regex("""\d+"""), "").trim().trim('-', '_', '.')
     val t = cleanTitle.trim().trim('-', '_', '.')
     if (cleanBase.isNotEmpty() &&
-      (cleanBase.equals(t, ignoreCase = true) || t.contains(cleanBase, ignoreCase = true) || cleanBase.contains(t, ignoreCase = true))
+      (cleanBase.equals(t, ignoreCase = true) || t.contains(cleanBase, ignoreCase = true))
     ) {
       return true
     }
@@ -169,14 +169,23 @@ public fun formatDisplayChapterName(
 ): String? {
   val cleanChapter = chapterName?.trim()
   val isExplicit = !cleanChapter.isNullOrBlank() && !isAlbumOrBookTitle(cleanChapter, bookName, author = author)
-  val raw = if (isExplicit) {
-    cleanChapter
-  } else if (!chapterUri.isNullOrBlank()) {
-    val decoded = android.net.Uri.decode(chapterUri)
-    val lastSegment = decoded.substringAfterLast('/').substringBeforeLast('.')
-    lastSegment.ifBlank { cleanChapter }
-  } else {
-    cleanChapter
-  } ?: return null
-  return formatChapterName(raw, author)
+  val title = bookName?.let { LEADING_NUMBER_REGEX.matchEntire(it)?.groupValues?.get(2) ?: it }
+  if (isExplicit && (title.isNullOrBlank() || !cleanChapter.startsWith(title, ignoreCase = true))) {
+    return formatChapterName(cleanChapter, author)
+  }
+
+  val fileName = chapterUri?.takeIf(String::isNotBlank)
+    ?.let(android.net.Uri::decode)
+    ?.substringAfterLast('/')
+    ?.substringBeforeLast('.')
+    ?.takeIf(String::isNotBlank)
+  if (fileName != null && (!isExplicit || cleanChapter == formatChapterName(fileName, author))) {
+    val unnumbered = LEADING_NUMBER_REGEX.matchEntire(fileName)?.groupValues?.get(2) ?: fileName
+    val chapterTitle = title?.takeIf(String::isNotBlank)?.let {
+      Regex("^${Regex.escape(it)}\\s+[-–—]\\s+(.+)$", RegexOption.IGNORE_CASE)
+        .matchEntire(unnumbered)?.groupValues?.get(1)
+    }
+    return formatChapterName(chapterTitle ?: fileName, author)
+  }
+  return cleanChapter?.let { formatChapterName(it, author) }
 }

@@ -249,15 +249,15 @@ class SettingsViewModel(
   }
 
   override fun getSupport() {
-    navigator.goTo(Destination.Website("https://github.com/mryx007/clio-audiobook-player/discussions"))
+    navigator.goTo(Destination.Website("https://github.com/False-Avarice/Listenn/discussions"))
   }
 
   override fun suggestIdea() {
-    navigator.goTo(Destination.Website("https://github.com/mryx007/clio-audiobook-player/discussions"))
+    navigator.goTo(Destination.Website("https://github.com/False-Avarice/Listenn/discussions"))
   }
 
   override fun openBugReport() {
-    val url = "https://github.com/mryx007/clio-audiobook-player/issues/new".toUri()
+    val url = "https://github.com/False-Avarice/Listenn/issues/new".toUri()
       .buildUpon()
       .appendQueryParameter("template", "bug.yml")
       .appendQueryParameter("version", appInfoProvider.versionName)

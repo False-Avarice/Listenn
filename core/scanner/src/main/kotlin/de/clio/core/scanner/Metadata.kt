@@ -14,6 +14,7 @@ internal data class Metadata(
   val narrator: String?,
   val series: String?,
   val part: String?,
+  val synopsis: String? = null,
 ) {
 
   internal class Builder(val fileName: String) {
@@ -25,6 +26,7 @@ internal data class Metadata(
     var narrator: String? = null
     var series: String? = null
     var part: String? = null
+    var synopsis: String? = null
     val vorbisChapterNames = mutableMapOf<Int, String>()
     val vorbisChapterStarts = mutableMapOf<Int, Long>()
 
@@ -52,6 +54,7 @@ internal data class Metadata(
         narrator = narrator,
         series = series,
         part = part,
+        synopsis = synopsis,
       )
     }
   }

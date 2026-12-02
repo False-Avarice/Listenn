@@ -25,7 +25,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.datastore.core.DataStore
@@ -131,12 +130,14 @@ class MainActivity : AppCompatActivity() {
         val baseColor = Color(themeColor.parseColor())
         (0.299f * baseColor.red + 0.587f * baseColor.green + 0.114f * baseColor.blue) < 0.45f
       }
+      @Suppress("DEPRECATION")
       val isDarkTheme = when (themeMode) {
         ThemeMode.Light -> false
         ThemeMode.FollowSystem, ThemeMode.Dynamic -> isSystemInDarkTheme()
         ThemeMode.Custom -> isCustomDark
         else -> true
       }
+      @Suppress("DEPRECATION")
       val currentNavColor = when (themeMode) {
         ThemeMode.Light -> android.graphics.Color.WHITE
         ThemeMode.Dark -> 0xFF181C24.toInt()
@@ -150,7 +151,7 @@ class MainActivity : AppCompatActivity() {
         ThemeMode.DarkOrange -> 0xFF4A2305.toInt()
         ThemeMode.DarkRed -> 0xFF4D0707.toInt()
         ThemeMode.Custom -> themeColor.parseColor().toInt()
-        ThemeMode.Dynamic, ThemeMode.FollowSystem -> android.graphics.Color.TRANSPARENT
+        ThemeMode.Dynamic, ThemeMode.DynamicDark, ThemeMode.FollowSystem -> android.graphics.Color.TRANSPARENT
       }
 
       DisposableEffect(themeMode, themeColor, isDarkTheme) {
@@ -189,7 +190,6 @@ class MainActivity : AppCompatActivity() {
         ) {
           val bottomSheetStrategy = remember { BottomSheetSceneStrategy<Destination.Compose>() }
           val dialogStrategy = remember { DialogSceneStrategy<Destination.Compose>() }
-          val density = LocalDensity.current
 
           SharedTransitionLayout {
             CompositionLocalProvider(

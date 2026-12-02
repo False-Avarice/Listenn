@@ -134,7 +134,7 @@
     <!-- Title for folder mode where the selected folder is one book. -->
     <string name="folder.mode.single.title">Single Book Mode: One folder equals one book.</string>
     <!-- Empty-state message when no books are detected from selected files. -->
-    <string name="folder.type.book_example.empty">Clio could not detect any books. Are there any audio files?</string>
+    <string name="folder.type.book_example.empty">Listenn could not detect any books. Are there any audio files?</string>
     <!-- Header above the preview of books detected from a folder structure. -->
     <string name="folder.type.book_example.header">This would lead to the following books being detected</string>
     <!-- Pluralized file count shown in folder structure previews. -->
@@ -170,7 +170,7 @@
     <!-- Button label for granting the storage permission workaround. -->
     <string name="library.storage_permission_bug.action">Grant permission</string>
     <!-- Message explaining why a storage permission workaround is needed. -->
-    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Clio to read your audiobooks.</string>
+    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Listenn to read your audiobooks.</string>
     <!-- Title for the card explaining a required storage permission workaround. -->
     <string name="library.storage_permission_bug.title">Permission required</string>
     <!-- Media browser title for recently played audiobooks. -->
@@ -188,15 +188,15 @@
     <!-- Description for analytics consent during onboarding. -->
     <string name="onboarding.analytics_consent.description">Allow us to collect anonymous usage data to help improve the app. You can change this later in settings.</string>
     <!-- Title for analytics consent during onboarding. -->
-    <string name="onboarding.analytics_consent.title">Help improve Clio</string>
+    <string name="onboarding.analytics_consent.title">Help improve Listenn</string>
     <!-- Button label for leaving onboarding and starting playback. -->
     <string name="onboarding.completion.action.start_listening">Start Listening</string>
     <!-- Subtitle on the onboarding completion screen. -->
-    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Clio!</string>
+    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Listenn!</string>
     <!-- Title on the onboarding completion screen. -->
     <string name="onboarding.completion.title">You\'re All Set!</string>
     <!-- Subtitle explaining file and folder choices in onboarding. -->
-    <string name="onboarding.explanation.subtitle">With Clio, you can add books as individual files or organize them in folders. You choose!</string>
+    <string name="onboarding.explanation.subtitle">With Listenn, you can add books as individual files or organize them in folders. You choose!</string>
     <!-- Title on the onboarding explanation screen. -->
     <string name="onboarding.explanation.title">Your Library, Your Way</string>
     <!-- Title on the onboarding permissions and features screen. -->
@@ -216,7 +216,7 @@
     <!-- Subtitle on the onboarding welcome screen. -->
     <string name="onboarding.welcome.subtitle">Your personal pocket audiobook player. Let\'s get you set up.</string>
     <!-- Title on the onboarding welcome screen. -->
-    <string name="onboarding.welcome.title">Welcome to Clio!</string>
+    <string name="onboarding.welcome.title">Welcome to Listenn!</string>
     <!-- Label for the playback action that skips forward. -->
     <string name="playback.action.fast_forward">Fast forward</string>
     <!-- Content description for a playback button that pauses audio. -->
@@ -280,7 +280,7 @@
     <!-- Message for the dialog asking happy users to rate the app. -->
     <string name="review.request.message" tools:ignore="UnusedResources">Your feedback matters to us! If you have a moment, rate us and share your experience. It helps us to make improvements and offer a better listening experience.</string>
     <!-- Title for the dialog asking happy users to rate the app. -->
-    <string name="review.request.title" tools:ignore="UnusedResources">Enjoying Clio?</string>
+    <string name="review.request.title" tools:ignore="UnusedResources">Enjoying Listenn?</string>
     <!-- Settings about row showing the app version. -->
     <string name="settings.about.app_version.title">App version</string>
     <!-- Title and content description for opening settings. -->
@@ -330,6 +330,7 @@
     <string name="queue_action_clear">Clear queue</string>
     <!-- Label for using system dynamic colors as the app design. -->
     <string name="settings.appearance.theme.dynamic">Material You</string>
+    <string name="settings.appearance.theme.dynamic.dark">Material You Dark</string>
     <!-- Label for selecting a custom theme color. -->
     <string name="settings.appearance.theme.custom">Custom</string>
     <!-- Dialog title for custom dark background color input. -->
@@ -387,11 +388,11 @@
     <!-- Settings support row for getting help. -->
     <string name="settings.support.get_support.title">Get help</string>
     <!-- Settings support row for helping translate the app. -->
-    <string name="settings.support.help_translating.title">Help translating Clio</string>
+    <string name="settings.support.help_translating.title">Help translating Listenn</string>
     <!-- Settings support row for reporting a problem. -->
     <string name="settings.support.report_issue.title">Report a problem</string>
     <!-- Settings row description for opening the donation/support screen. -->
-    <string name="settings.support.support_voice.summary">Donations help keep Clio maintained</string>
+    <string name="settings.support.support_voice.summary">Donations help keep Listenn maintained</string>
     <!-- Settings row for opening the donation/support screen. -->
     <string name="settings.support.support_voice.title">Support development</string>
     <!-- Settings support row for suggesting a product idea. -->
@@ -399,7 +400,7 @@
     <!-- Support screen action for donating through Ko-fi. -->
     <string name="support.action.donate_kofi">Donate on Ko-fi</string>
     <!-- Support screen text explaining why support is useful. -->
-    <string name="support.description.maintenance">Clio is free, open source, and maintained by one developer.</string>
+    <string name="support.description.maintenance">Listenn is free, open source, and maintained by one developer.</string>
     <!-- Support screen text under the main description. -->
     <string name="support.description.maintenance_subtitle">Donations help fund ongoing maintenance and development.</string>
     <!-- Support screen heading above the list of what donations enable. -->
@@ -409,7 +410,7 @@
     <!-- Support screen list item: new features. -->
     <string name="support.helps.features">New features</string>
     <!-- Support screen list item: keeping Clio free, open source, and ad-free. -->
-    <string name="support.helps.open_source">Keeping Clio ad-free</string>
+    <string name="support.helps.open_source">Keeping Listenn ad-free</string>
     <!-- Title of the support screen. -->
     <string name="support.title">Support development</string>
     <!-- Short label for the launcher shortcut that plays the current book. -->

@@ -169,10 +169,11 @@ private fun BookDetailsContent(
       text = stringResource(StringsR.string.book_details_synopsis),
       style = MaterialTheme.typography.titleLarge,
     )
+    val synopsis = book.synopsis
     when {
-      book.synopsis != null -> {
+      synopsis != null -> {
         Text(
-          text = book.synopsis,
+          text = synopsis,
           style = MaterialTheme.typography.bodyLarge,
         )
         if (isLoading) {
@@ -228,10 +229,11 @@ private fun BookDetailsContent(
         text = stringResource(StringsR.string.book_details_next_in_series),
         style = MaterialTheme.typography.titleLarge,
       )
+      val nextSeriesTitle = book.nextSeriesTitle
       when {
-        book.nextSeriesTitle != null -> {
+        nextSeriesTitle != null -> {
           Text(
-            text = book.nextSeriesTitle,
+            text = nextSeriesTitle,
             style = MaterialTheme.typography.bodyLarge,
           )
         }

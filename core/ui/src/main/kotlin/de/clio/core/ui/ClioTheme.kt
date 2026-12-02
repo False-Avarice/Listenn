@@ -26,7 +26,7 @@ val VoiceBlue = Color(0xFF003b7f)
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ClioTheme(
-  themeMode: ThemeMode = ThemeMode.Dynamic,
+  themeMode: ThemeMode = ThemeMode.DynamicDark,
   themeColor: ThemeColor = ThemeColor(),
   content: @Composable () -> Unit,
 ) {
@@ -47,7 +47,7 @@ fun ClioTheme(
   }
 
   when (themeMode) {
-    ThemeMode.Dynamic -> {
+    ThemeMode.Dynamic, ThemeMode.DynamicDark -> {
       if (Build.VERSION.SDK_INT >= 31) {
         MaterialExpressiveTheme(
           colorScheme = systemDynamicColorScheme(darkTheme),

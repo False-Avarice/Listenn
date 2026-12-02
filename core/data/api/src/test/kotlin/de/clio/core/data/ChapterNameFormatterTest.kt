@@ -2,7 +2,10 @@ package de.clio.core.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 public class ChapterNameFormatterTest {
 
   @Test
@@ -90,6 +93,30 @@ public class ChapterNameFormatterTest {
         title = "Prolog",
         album = "Harry Potter",
         fileName = "01 - Prolog",
+      ),
+    )
+  }
+
+  @Test
+  public fun resolveChapterName_preservesCachedPreludeTitle() {
+    assertEquals(
+      "PRELUDE",
+      resolveChapterName(
+        title = "PRELUDE",
+        album = null,
+        fileName = "00 - Descent of Angels - PRELUDE",
+      ),
+    )
+  }
+
+  @Test
+  public fun formatDisplayChapterName_recoversPreludeFromPreviouslyFormattedFilename() {
+    assertEquals(
+      "PRELUDE",
+      formatDisplayChapterName(
+        chapterName = "Descent of Angels - PRELUDE 00",
+        bookName = "06. Descent of Angels",
+        chapterUri = "content://audiobooks/00%20-%20Descent%20of%20Angels%20-%20PRELUDE.mp3",
       ),
     )
   }
