@@ -30,7 +30,7 @@ android {
   }
 
   defaultConfig {
-    applicationId = "de.clio.audiobook"
+    applicationId = "io.github.falseavarice.listenn"
     versionName = providers.gradleProperty("de.clio.versionName").orNull ?: "1.0.7"
     versionCode = providers.gradleProperty("de.clio.versionCode").orNull?.toInt() ?: 10007
 
@@ -59,7 +59,16 @@ android {
 
   val signingPropertiesFile = layout.projectDirectory.file("../signing/signing.properties").asFile
   val signingKeystoreFile = layout.projectDirectory.file("../signing/signing.keystore").asFile
-  val appSigningConfig = if (signingPropertiesFile.isFile) {
+  val listennSigningPassword = providers.environmentVariable("LISTENN_SIGNING_PASSWORD").orNull
+  val appSigningConfig = if (listennSigningPassword != null) {
+    signingConfigs.create("listenn") {
+      storeFile = layout.projectDirectory.file("../signing/listenn.p12").asFile
+      storeType = "PKCS12"
+      storePassword = listennSigningPassword
+      keyAlias = "listenn"
+      keyPassword = listennSigningPassword
+    }
+  } else if (signingPropertiesFile.isFile) {
     val signingProperties = Properties().apply {
       signingPropertiesFile.inputStream().use(::load)
     }

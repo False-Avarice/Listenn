@@ -14,6 +14,10 @@ Listenn is a fork of [Clio Audiobook Player](https://github.com/mryx007/clio-aud
 
 Audio playback and library management work offline. Online cover and book-detail lookups require an internet connection.
 
+## Download
+
+[Download the signed Android APK](https://github.com/False-Avarice/Listenn/releases/latest). Listenn installs alongside Clio and keeps a separate library, settings, and playback progress. The APK is provided as-is.
+
 ## Build and run
 
 Open the project in Android Studio, select the `freeDebug` variant, and run it on an Android device or emulator. You can also build the APK or run the unit tests from the project root.
@@ -24,6 +28,8 @@ Open the project in Android Studio, select the `freeDebug` variant, and run it o
 ```
 
 To try a multi-file audiobook, copy its folder to the device, choose **Add content → Folder** in Listenn, and select **Single book** when prompted.
+
+To sign the APK with the Listenn distribution key, place the private keystore at `signing/listenn.p12` and supply its password in `LISTENN_SIGNING_PASSWORD` before running `./gradlew :app:assembleFreeDebug --no-configuration-cache`. The keystore uses the alias `listenn`.
 
 ## Contributing
 

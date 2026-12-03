@@ -6,6 +6,6 @@
     <intent
       android:action="playCurrent"
       android:targetClass="de.clio.app.MainActivity"
-      android:targetPackage="de.clio.audiobook" />
+      android:targetPackage="io.github.falseavarice.listenn" />
   </shortcut>
 </shortcuts>
