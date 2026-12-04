@@ -110,7 +110,7 @@ public class UserSettingsRepositoryImpl(
     .stateIn(scope, SharingStarted.Eagerly, false)
 
   override val playbackBackgroundStyle: StateFlow<PlaybackBackgroundStyle> = playbackBackgroundStyleStore.data
-    .stateIn(scope, SharingStarted.Eagerly, PlaybackBackgroundStyle.Solid)
+    .stateIn(scope, SharingStarted.Eagerly, PlaybackBackgroundStyle.Default)
 
   override val backButtonBehavior: StateFlow<BackButtonBehavior> = backButtonBehaviorStore.data
     .stateIn(scope, SharingStarted.Eagerly, BackButtonBehavior.BookOverview)

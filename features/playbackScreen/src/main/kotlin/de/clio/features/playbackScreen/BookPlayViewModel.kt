@@ -178,7 +178,7 @@ class BookPlayViewModel(
 
     val sleepTime = remember { sleepTimer.state }.collectAsState().value
     val backgroundStyle = remember { playbackBackgroundStyleStore.data }
-      .collectAsState(initial = PlaybackBackgroundStyle.Solid).value
+      .collectAsState(initial = PlaybackBackgroundStyle.Default).value
     val rewindTime = remember { rewindTimeStore.data }.collectAsState(initial = 20).value
     val fastForwardTime = remember { fastForwardTimeStore.data }.collectAsState(initial = 30).value
     val playerButtonVisibility = remember { playerButtonVisibilityStore.data }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -155,8 +154,7 @@ internal fun BookPlayContent(
         modifier = Modifier
           .fillMaxWidth()
           .weight(1F)
-          .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 8.dp)
-          .offset(y = (-14).dp),
+          .padding(horizontal = 16.dp, vertical = 8.dp),
       )
 
       PlaybackProgress(

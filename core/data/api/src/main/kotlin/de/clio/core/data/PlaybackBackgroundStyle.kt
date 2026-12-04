@@ -24,5 +24,9 @@ public enum class PlaybackBackgroundStyle {
   AmoledBlack,
 
   @SerialName("Glassmorphism")
-  Glassmorphism,
+  Glassmorphism, ;
+
+  public companion object {
+    public val Default: PlaybackBackgroundStyle = BlurredCover
+  }
 }

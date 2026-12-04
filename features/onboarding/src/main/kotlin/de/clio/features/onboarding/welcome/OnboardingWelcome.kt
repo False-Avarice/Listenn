@@ -1,6 +1,7 @@
 ﻿package de.clio.features.onboarding.welcome
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -19,16 +20,18 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.clio.core.common.rootGraphAs
 import de.clio.core.ui.ClioTheme
-import de.clio.features.onboarding.R
 import de.clio.core.strings.R as StringsR
+import de.clio.core.ui.R as UiR
 
 @Composable
 fun OnboardingWelcome(modifier: Modifier = Modifier) {
@@ -65,8 +68,10 @@ private fun OnboardingWelcome(
               .aspectRatio(1F)
               .fillMaxSize()
               .align(Alignment.CenterHorizontally)
-              .clip(CircleShape),
-            painter = painterResource(id = R.drawable.welcome),
+              .clip(CircleShape)
+              .background(colorResource(UiR.color.listenn_icon_background))
+              .scale(1.5F),
+            painter = painterResource(UiR.drawable.ic_launcher_foreground),
             contentDescription = null,
           )
         }

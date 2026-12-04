@@ -2,19 +2,20 @@ package de.clio.features.onboarding.batteryOptimization
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -105,32 +106,36 @@ internal fun OnboardingBatteryOptimization(
         },
       )
     },
-    floatingActionButtonPosition = if (isIgnoringBatteryOptimizations) FabPosition.End else FabPosition.Center,
-    floatingActionButton = {
-      if (isIgnoringBatteryOptimizations) {
-        ExtendedFloatingActionButton(onClick = onNext) {
-          Text(text = stringResource(StringsR.string.onboarding_action_next))
-        }
-      } else {
-        Column(
-          modifier = Modifier
-            .sizeIn(maxWidth = 360.dp)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          ExtendedFloatingActionButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onRequestPermission,
-          ) {
-            Text(text = stringResource(StringsR.string.onboarding_battery_optimization_action_grant))
+    bottomBar = {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .navigationBarsPadding()
+          .padding(horizontal = 24.dp, vertical = 16.dp),
+        contentAlignment = if (isIgnoringBatteryOptimizations) Alignment.CenterEnd else Alignment.Center,
+      ) {
+        if (isIgnoringBatteryOptimizations) {
+          ExtendedFloatingActionButton(onClick = onNext) {
+            Text(text = stringResource(StringsR.string.onboarding_action_next))
           }
-
-          OutlinedButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onNext,
+        } else {
+          Column(
+            modifier = Modifier.sizeIn(maxWidth = 360.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            Text(text = stringResource(StringsR.string.onboarding_battery_optimization_action_skip))
+            ExtendedFloatingActionButton(
+              modifier = Modifier.fillMaxWidth(),
+              onClick = onRequestPermission,
+            ) {
+              Text(text = stringResource(StringsR.string.onboarding_battery_optimization_action_grant))
+            }
+
+            OutlinedButton(
+              modifier = Modifier.fillMaxWidth(),
+              onClick = onNext,
+            ) {
+              Text(text = stringResource(StringsR.string.onboarding_battery_optimization_action_skip))
+            }
           }
         }
       }
@@ -139,16 +144,14 @@ internal fun OnboardingBatteryOptimization(
       Column(
         modifier = Modifier
           .padding(contentPadding)
-          .fillMaxSize(),
+          .fillMaxSize()
+          .verticalScroll(rememberScrollState()),
       ) {
         if (shouldShowImage()) {
           Image(
             modifier = Modifier
-              .weight(1F)
-              .padding(top = 32.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
-              .heightIn(max = 400.dp)
-              .aspectRatio(1F)
-              .fillMaxSize()
+              .padding(top = 16.dp, bottom = 24.dp)
+              .size(160.dp)
               .align(Alignment.CenterHorizontally)
               .clip(CircleShape),
             painter = painterResource(id = R.drawable.battery_optimization_artwork),
@@ -156,7 +159,7 @@ internal fun OnboardingBatteryOptimization(
           )
         }
 
-        Column(Modifier.weight(2F)) {
+        Column(Modifier.padding(bottom = 16.dp)) {
           Spacer(modifier = Modifier.size(16.dp))
           Text(
             modifier = Modifier.padding(horizontal = 24.dp),

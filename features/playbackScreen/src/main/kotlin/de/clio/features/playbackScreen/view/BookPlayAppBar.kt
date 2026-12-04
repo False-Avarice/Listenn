@@ -1,12 +1,15 @@
 package de.clio.features.playbackScreen.view
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import de.clio.core.data.PlaybackBackgroundStyle
 import de.clio.features.playbackScreen.BookPlayViewState
 
@@ -52,7 +55,7 @@ internal fun BookPlayAppBar(
     actionIconContentColor = contentColor,
   )
 
-  if (useLandscapeLayout) {
+  Column {
     TopAppBar(
       colors = appBarColors,
       navigationIcon = {
@@ -60,19 +63,17 @@ internal fun BookPlayAppBar(
       },
       actions = appBarActions,
       title = {
-        AppBarTitle(viewState.title, maxLines = 1)
+        if (useLandscapeLayout) {
+          AppBarTitle(viewState.title, maxLines = 1)
+        }
       },
     )
-  } else {
-    LargeTopAppBar(
-      colors = appBarColors,
-      navigationIcon = {
-        CloseIcon(onCloseClick, tint = contentColor)
-      },
-      actions = appBarActions,
-      title = {
-        AppBarTitle(viewState.title)
-      },
-    )
+    if (!useLandscapeLayout) {
+      AppBarTitle(
+        title = viewState.title,
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = contentColor,
+      )
+    }
   }
 }

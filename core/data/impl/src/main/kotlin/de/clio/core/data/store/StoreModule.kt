@@ -260,7 +260,7 @@ public interface StoreModule {
     return factory.create(
       serializer = PlaybackBackgroundStyle.serializer(),
       fileName = "playbackBackgroundStyle",
-      defaultValue = PlaybackBackgroundStyle.Solid,
+      defaultValue = PlaybackBackgroundStyle.Default,
     )
   }
 
