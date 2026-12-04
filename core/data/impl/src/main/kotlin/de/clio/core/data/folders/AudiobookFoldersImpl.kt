@@ -11,12 +11,18 @@ import de.clio.core.documentfile.CachedDocumentFileFactory
 import de.clio.core.logging.api.Logger
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 @ContributesBinding(AppScope::class)
+@SingleIn(AppScope::class)
 public class AudiobookFoldersImpl
 internal constructor(
   @RootAudiobookFoldersStore
@@ -33,25 +39,36 @@ internal constructor(
   private val persistedUriPermissions: PersistedUriPermissions,
 ) : AudiobookFolders {
 
+  private val permissionChanges = MutableStateFlow(0L)
+
   public override fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>> {
-    val flows = FolderType.entries
-      .map { folderType ->
-        dataStore(folderType).data.map { uris ->
-          val persistedUris = persistedUriPermissions.persistedUris()
-          val documentFiles = uris
-            .filter {
-              it in persistedUris
-            }
-            .map { uri ->
-              DocumentFileWithUri(
-                documentFile = uri.toDocumentFile(folderType),
-                uri = uri,
-              )
-            }
-          folderType to documentFiles
+    return sources().map { sources ->
+      val byType = sources.groupBy { it.type }
+      FolderType.entries.associateWith { type ->
+        byType[type].orEmpty().mapNotNull { source ->
+          source.documentFile?.let { DocumentFileWithUri(it, source.uri) }
         }
       }
-    return combine(flows) { it.toMap() }
+    }
+  }
+
+  public override fun sources(): Flow<List<AudiobookSource>> {
+    val folderTypes = FolderType.entries.map { type -> dataStore(type).data.map { type to it } }
+    return combine(folderTypes) { it.toList() }
+      .combine(permissionChanges) { sources, _ ->
+        val readableUris = persistedUriPermissions.persistedUris()
+        sources.flatMap { (type, uris) ->
+          uris.map { uri ->
+            val document = if (uri in readableUris) {
+              uri.toDocumentFile(type).takeIf { if (type == FolderType.SingleFile) it.isFile else it.isDirectory }
+            } else {
+              null
+            }
+            AudiobookSource(uri, type, document)
+          }
+        }
+      }
+      .flowOn(Dispatchers.IO)
   }
 
   private fun Uri.toDocumentFile(folderType: FolderType): CachedDocumentFile {
@@ -87,6 +104,7 @@ internal constructor(
       added = uri !in folders
       folders + uri
     }
+    permissionChanges.update { it + 1 }
     return added
   }
 

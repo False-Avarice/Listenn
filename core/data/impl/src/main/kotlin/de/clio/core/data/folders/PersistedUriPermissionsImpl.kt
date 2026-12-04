@@ -8,6 +8,6 @@ import dev.zacsweers.metro.ContributesBinding
 @ContributesBinding(AppScope::class)
 public class PersistedUriPermissionsImpl(private val context: Context) : PersistedUriPermissions {
   public override fun persistedUris(): Set<Uri> {
-    return context.contentResolver.persistedUriPermissions.map { it.uri }.toSet()
+    return context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri }.toSet()
   }
 }

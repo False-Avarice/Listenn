@@ -23,6 +23,7 @@ dependencies {
 
   implementation(libs.coil)
   implementation(libs.androidxCore)
+  implementation(libs.lifecycle.compose)
   implementation(libs.documentFile)
 
   testImplementation(libs.molecule)

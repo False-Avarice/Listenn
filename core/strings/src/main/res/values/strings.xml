@@ -169,6 +169,10 @@
     <string name="library.now_playing.open_player">Open player</string>
     <!-- Title for screens and rows that manage audiobook folders. -->
     <string name="library.folders.title">Audiobook folders</string>
+    <string name="library.folders.unavailable">Storage unavailable or access lost</string>
+    <string name="library.folders.reconnect">Reconnect</string>
+    <string name="library.folders.reconnect_action">Reconnect audiobook folders</string>
+    <string name="library.folders.reconnect_original">Select the original file or folder to keep your listening progress. Reconnect its storage or move it back if needed.</string>
     <!-- Title for the one-time dialog shown from the old audiobook folders shortcut. -->
     <string name="library.folders.moved.dialog.title">Audiobook folders moved</string>
     <!-- Body for the one-time dialog shown from the old audiobook folders shortcut. -->

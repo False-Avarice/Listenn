@@ -2,14 +2,17 @@
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.clio.core.data.folders.AudiobookFolders
 import de.clio.core.data.folders.FolderType
 import de.clio.core.documentfile.nameWithoutExtension
 import de.clio.core.featureflag.FeatureFlag
 import de.clio.core.featureflag.KioskModeFeatureFlagQualifier
+import de.clio.core.scanner.MediaScanTrigger
 import de.clio.navigation.Destination
 import de.clio.navigation.Navigator
 import de.clio.navigation.Origin
@@ -20,15 +23,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.clio.core.strings.R as StringsR
 
 @Inject
 class FolderPickerViewModel(
   private val audiobookFolders: AudiobookFolders,
+  private val mediaScanner: MediaScanTrigger,
   private val navigator: Navigator,
   @KioskModeFeatureFlagQualifier
   private val kioskModeFeatureFlag: FeatureFlag<Boolean>,
 ) {
   private val scope = MainScope()
+  private var reconnecting by mutableStateOf(false)
+  private var reconnectError by mutableStateOf<Int?>(null)
 
   @Composable
   fun viewState(): FolderPickerViewState {
@@ -42,21 +49,18 @@ class FolderPickerViewModel(
 
     val folders: List<FolderPickerViewState.Item> by remember {
       items()
-    }.collectAsState(initial = emptyList())
-    return FolderPickerViewState(folders)
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    return FolderPickerViewState(folders, reconnecting = reconnecting, reconnectError = reconnectError)
   }
 
   private fun items(): Flow<List<FolderPickerViewState.Item>> {
-    return audiobookFolders.all().map { folders ->
+    return audiobookFolders.sources().map { sources ->
       withContext(Dispatchers.IO) {
-        folders.flatMap { (folderType, folders) ->
-          folders.map { (documentFile, uri) ->
-            FolderPickerViewState.Item(
-              name = documentFile.nameWithoutExtension(),
-              id = uri,
-              folderType = folderType,
-            )
-          }
+        sources.map { (uri, type, documentFile) ->
+          val name = documentFile?.nameWithoutExtension()
+            ?: uri.lastPathSegment?.substringAfter(':')?.substringAfterLast('/')
+            ?: ""
+          FolderPickerViewState.Item(name, uri, type, available = documentFile != null)
         }.sortedDescending()
       }
     }
@@ -75,7 +79,47 @@ class FolderPickerViewModel(
   }
 
   fun removeFolder(item: FolderPickerViewState.Item) {
-    scope.launch { audiobookFolders.remove(item.id, item.folderType) }
+    scope.launch {
+      audiobookFolders.remove(item.id, item.folderType)
+      mediaScanner.scan(restartIfScanning = true)
+    }
+  }
+
+  internal fun reconnect(
+    original: Uri,
+    type: FolderType,
+    selected: Uri,
+  ) {
+    if (reconnecting) return
+    if (original != selected) {
+      reconnectError = StringsR.string.library_folders_reconnect_original
+      return
+    }
+    reconnecting = true
+    reconnectError = null
+    scope.launch {
+      try {
+        reconnectError = when (mediaScanner.importSource(selected, type)) {
+          MediaScanTrigger.ImportResult.Imported -> {
+            mediaScanner.scan(restartIfScanning = true)
+            null
+          }
+          MediaScanTrigger.ImportResult.NoPlayableAudio -> StringsR.string.folder_import_no_playable_audio
+          MediaScanTrigger.ImportResult.AccessDenied -> StringsR.string.folder_import_access_denied
+          MediaScanTrigger.ImportResult.Failed -> StringsR.string.folder_import_failed
+        }
+      } finally {
+        reconnecting = false
+      }
+    }
+  }
+
+  internal fun pickerUnavailable() {
+    reconnectError = StringsR.string.folder_import_picker_unavailable
+  }
+
+  internal fun dismissReconnectError() {
+    reconnectError = null
   }
 
   private companion object {

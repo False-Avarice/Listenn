@@ -98,7 +98,9 @@ sealed interface Destination {
 
   @Serializable
   data class ImportAudiobooks(
-    val uri: @Serializable(with = UriSerializer::class) Uri,
+    val uri:
+    @Serializable(with = UriSerializer::class)
+    Uri,
     val type: FolderType,
     val origin: Origin,
   ) : Compose {

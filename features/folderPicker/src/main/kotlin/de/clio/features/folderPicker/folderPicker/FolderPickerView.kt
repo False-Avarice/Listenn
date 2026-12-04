@@ -1,6 +1,10 @@
 ﻿package de.clio.features.folderPicker.folderPicker
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,10 +15,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -57,13 +70,50 @@ fun FolderOverview() {
       .folderPickerViewModel
   }
   val viewState = viewModel.viewState()
+  val snackbar = remember { SnackbarHostState() }
+  val error = viewState.reconnectError?.let { stringResource(it) }
+  LaunchedEffect(error) {
+    if (error != null) {
+      snackbar.showSnackbar(error)
+      viewModel.dismissReconnectError()
+    }
+  }
+  var originalUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+  var originalType by rememberSaveable { mutableStateOf<FolderType?>(null) }
+  val onReconnectResult: (Uri?) -> Unit = { uri ->
+    val original = originalUri
+    val type = originalType
+    originalUri = null
+    originalType = null
+    if (original != null && type != null && uri != null) {
+      viewModel.reconnect(original, type, uri)
+    }
+  }
+  val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), onReconnectResult)
+  val openFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree(), onReconnectResult)
   FolderOverviewView(
     viewState = viewState,
+    snackbar = snackbar,
     onAddClick = {
       viewModel.add()
     },
     onDeleteClick = {
       viewModel.removeFolder(it)
+    },
+    onReconnectClick = { item ->
+      originalUri = item.id
+      originalType = item.folderType
+      try {
+        if (item.folderType == FolderType.SingleFile) {
+          openFile.launch(arrayOf("audio/*", "application/octet-stream", "video/mp4", "video/webm", "video/x-matroska"))
+        } else {
+          openFolder.launch(item.id)
+        }
+      } catch (_: ActivityNotFoundException) {
+        originalUri = null
+        originalType = null
+        viewModel.pickerUnavailable()
+      }
     },
     onCloseClick = viewModel::onCloseClick,
   )
@@ -74,11 +124,14 @@ private fun FolderOverviewView(
   viewState: FolderPickerViewState,
   onAddClick: () -> Unit,
   onDeleteClick: (FolderPickerViewState.Item) -> Unit,
+  onReconnectClick: (FolderPickerViewState.Item) -> Unit,
   onCloseClick: () -> Unit,
+  snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    snackbarHost = { SnackbarHost(snackbar) },
     topBar = {
       MediumTopAppBar(
         scrollBehavior = scrollBehavior,
@@ -122,19 +175,25 @@ private fun FolderOverviewView(
           leadingContent = {
             FolderTypeIcon(folderType = item.folderType)
           },
+          supportingContent = if (item.available) {
+            null
+          } else {
+            {
+              Column {
+                Text(stringResource(StringsR.string.library_folders_unavailable))
+                if (viewState.showActions) {
+                  TextButton(onClick = { onReconnectClick(item) }, enabled = !viewState.reconnecting) {
+                    Text(stringResource(StringsR.string.library_folders_reconnect))
+                  }
+                }
+              }
+            }
+          },
           trailingContent = if (viewState.showActions) {
             {
-              IconButton(
-                onClick = {
-                  onDeleteClick(item)
-                },
-                content = {
-                  Icon(
-                    imageVector = ClioIcons.Delete,
-                    contentDescription = stringResource(StringsR.string.common_action_delete),
-                  )
-                },
-              )
+              IconButton(onClick = { onDeleteClick(item) }, enabled = !viewState.reconnecting) {
+                Icon(ClioIcons.Delete, stringResource(StringsR.string.common_action_delete))
+              }
             }
           } else {
             null
@@ -142,6 +201,9 @@ private fun FolderOverviewView(
         ) {
           Text(text = item.name)
         }
+      }
+      if (viewState.showActions) {
+        item { Spacer(modifier = Modifier.size(88.dp)) }
       }
     }
   }
@@ -173,6 +235,7 @@ fun FolderOverviewPreview() {
     ),
     onAddClick = { },
     onDeleteClick = {},
-  ) {
-  }
+    onReconnectClick = {},
+    onCloseClick = {},
+  )
 }

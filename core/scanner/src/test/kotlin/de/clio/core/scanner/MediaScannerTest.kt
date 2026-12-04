@@ -84,6 +84,28 @@ class MediaScannerTest {
   }
 
   @Test
+  fun reconnectingASourceRestoresItsSavedChapterAndPosition() = test {
+    val audiobookFolder = folder("audiobooks")
+    val bookFolder = File(audiobookFolder, "book1")
+    audioFile(bookFolder, "1.mp3")
+    val secondChapter = audioFile(bookFolder, "2.mp3")
+    scan(FolderType.Root, audiobookFolder)
+
+    val bookId = BookId(bookFolder.toUri())
+    val saved = bookContentRepo.get(bookId)!!.copy(
+      currentChapter = ChapterId(secondChapter.toUri()),
+      positionInChapter = 500L,
+    )
+    bookContentRepo.put(saved)
+
+    scan()
+    assertEquals(saved.copy(isActive = false), bookContentRepo.get(bookId))
+
+    scan(FolderType.Root, audiobookFolder)
+    assertEquals(saved, bookContentRepo.get(bookId))
+  }
+
+  @Test
   fun multipleRoots() = test {
     val audiobookFolder1 = folder("audiobooks1")
 

@@ -1,4 +1,4 @@
-Clio is a clean, customizable open-source audiobook player for Android.
+Listenn is a clean, customizable open-source audiobook player for Android.
 
 Audio & Playback Control
 * Built-in equalizer with spoken voice presets (Vocal Clarity, Treble Boost, Bass Cut, De-Esser)

@@ -26,6 +26,7 @@ data class BookOverviewViewState(
   val currentBook: BookOverviewItemViewState? = null,
   val hideActiveBookInOverview: Boolean = true,
   val initialCategory: BookOverviewCategory? = null,
+  val showReconnectFolders: Boolean = false,
 ) {
 
   val inSelectionMode: Boolean = selectedBookIds.isNotEmpty()

@@ -1,57 +1,43 @@
-﻿package de.clio.features.cover.api
+package de.clio.features.cover.api
 
-import android.app.Application
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.DependencyGraph
-import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
-import dev.zacsweers.metro.createGraph
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import org.junit.runner.RunWith
+import kotlinx.coroutines.test.runTest
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
-@Suppress("SUSPICIOUS_UNUSED_MULTIBINDING")
-@SingleIn(AppScope::class)
-@DependencyGraph(
-  scope = AppScope::class,
-)
-interface TestGraph {
-  val coverApi: CoverApi
-
-  @Provides
-  fun application(): Application = ApplicationProvider.getApplicationContext()
-
-  @Provides
-  fun context(): Context = ApplicationProvider.getApplicationContext()
-
-  @Provides
-  fun scope(): CoroutineScope = CoroutineScope(Dispatchers.Main)
-
-  @Provides
-  fun json(): Json = Json.Default
-}
-
-@RunWith(AndroidJUnit4::class)
 internal class CoverApiTest {
 
   @Test
-  fun test() {
-    runBlocking {
-      val api = createGraph<TestGraph>().coverApi
-      val query = "unicorns"
-      val token = assertNotNull(api.token(query))
-      assertTrue(token.isNotEmpty())
-      api.search(query = query, auth = token)
-        .results
-        .let { assertTrue(it.isNotEmpty()) }
-    }
+  fun `uses the search token and decodes matching cover results`() = runTest {
+    val client = OkHttpClient.Builder().addInterceptor { chain ->
+      val request = chain.request()
+      assertEquals("unicorns", request.url.queryParameter("q"))
+      val body = when (request.url.encodedPath) {
+        "/" -> "vqd=123-456&"
+        "/i.js" -> {
+          assertEquals("123-456", request.url.queryParameter("vqd"))
+          """{"next":null,"results":[{"width":300,"height":300,"image":"https://example.com/cover.png","thumbnail":"https://example.com/thumb.png"}]}"""
+        }
+        else -> error("Unexpected request to ${request.url}")
+      }
+      Response.Builder()
+        .request(request)
+        .protocol(Protocol.HTTP_1_1)
+        .code(200)
+        .message("OK")
+        .body(body.toResponseBody("application/json".toMediaType()))
+        .build()
+    }.build()
+    val module = object : CoverModule {}
+    val api = CoverApi(module.internalApi(client))
+
+    val token = assertNotNull(api.token("unicorns"))
+    assertEquals("123-456", token)
+    assertEquals("https://example.com/cover.png", api.search("unicorns", token).results.single().image)
   }
 }

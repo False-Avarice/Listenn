@@ -31,11 +31,17 @@ internal class MediaScanner(
     scanBooks(files, folders.values.flatten())
   }
 
-  suspend fun scanSource(file: CachedDocumentFile, type: FolderType): Int {
+  suspend fun scanSource(
+    file: CachedDocumentFile,
+    type: FolderType,
+  ): Int {
     return scanBooks(bookCandidates(file, type), listOf(file))
   }
 
-  private fun bookCandidates(file: CachedDocumentFile, type: FolderType): List<CachedDocumentFile> {
+  private fun bookCandidates(
+    file: CachedDocumentFile,
+    type: FolderType,
+  ): List<CachedDocumentFile> {
     return when (type) {
       FolderType.SingleFile, FolderType.SingleFolder -> listOf(file)
       FolderType.Root -> file.children

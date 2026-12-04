@@ -12,6 +12,8 @@ Listenn is an independent, free and open-source audiobook player for Android. Pl
 
 Audio playback and library management work offline. Online cover and book-detail lookups require an internet connection.
 
+If Android loses access to an audiobook source, choose **Reconnect audiobook folders** in the library and select the original file or folder again. If the source is on removable storage, reconnect it first. If it was moved, return it to its original location to keep its listening progress and bookmarks.
+
 ## Download
 
 Listenn requires Android 9 or later. Download the signed APK from the [latest GitHub release](https://github.com/False-Avarice/Listenn/releases/latest). Listenn can be installed alongside Clio and keeps its own library, settings, and playback progress.
@@ -27,7 +29,7 @@ Set up JDK 25 and Android SDK Platform 37. In Android Studio, select the `freeDe
 
 To try a multi-file audiobook, copy its folder to the device, choose **Add content → Folder** in Listenn, and select **Single book** when prompted.
 
-Local builds use Android debug signing by default. To sign with the Listenn distribution key, place the private keystore at `signing/listenn.p12` and supply its password in `LISTENN_SIGNING_PASSWORD` before running `./gradlew :app:assembleFreeDebug --no-configuration-cache`. The keystore uses the alias `listenn`.
+Local builds use Android debug signing by default. Maintainers can build and publish the production APK using the [release workflow and checklist](RELEASING.md).
 
 ## Contributing
 

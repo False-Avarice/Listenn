@@ -153,6 +153,7 @@ class BookOverviewViewModel(
       .collectAsState(initial = lastCurrentBookId).value
     val scannerActive = remember { mediaScanner.scannerActive }
       .collectAsState(initial = lastScannerActive).value
+    val hasUnavailableSources by remember { mediaScanner.hasUnavailableSources }.collectAsState()
     val folderPickerMovedDialogShown = remember { folderPickerMovedDialogShownStore.data }
       .collectAsState(initial = lastFolderPickerMovedDialogShown).value
     val gridMode = remember { gridModeStore.data }
@@ -279,11 +280,8 @@ class BookOverviewViewModel(
       } else {
         BookOverviewViewState.PlayButtonState.Paused
       }.takeIf { currentBookId != null },
-      showAddBookHint = if (hasStoragePermissionBug) {
-        false
-      } else {
-        noBooks
-      },
+      showAddBookHint = noBooks && !hasStoragePermissionBug && !hasUnavailableSources,
+      showReconnectFolders = hasUnavailableSources,
       showSearchIcon = books.isNotEmpty(),
       isLoading = scannerActive,
       searchQuery = query,
@@ -430,6 +428,10 @@ class BookOverviewViewModel(
 
   fun onBookFolderClick() {
     dialog = BookOverviewViewState.Dialog.FolderPickerMovedToSettings
+  }
+
+  fun onReconnectFoldersClick() {
+    navigator.goTo(Destination.FolderPicker)
   }
 
   fun onFolderPickerMovedDialogDismiss() {

@@ -418,7 +418,7 @@ class BookPlayViewModelTest {
       queueRepository = FakeBookQueueRepository(),
       bookId = book.id,
       dispatcherProvider = DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
-        kioskModeFeatureFlag = MemoryFeatureFlag(false),
+      kioskModeFeatureFlag = MemoryFeatureFlag(false),
     )
     assertIs<BookPlayViewModel>(localViewModel)
 
@@ -460,7 +460,7 @@ class BookPlayViewModelTest {
       queueRepository = FakeBookQueueRepository(),
       bookId = book.id,
       dispatcherProvider = DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
-        kioskModeFeatureFlag = MemoryFeatureFlag(false),
+      kioskModeFeatureFlag = MemoryFeatureFlag(false),
     )
     assertIs<BookPlayViewModel>(localViewModel)
 

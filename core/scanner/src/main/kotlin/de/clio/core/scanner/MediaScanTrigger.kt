@@ -4,8 +4,6 @@ import android.net.Uri
 import de.clio.core.data.folders.AudiobookFolders
 import de.clio.core.data.folders.FolderType
 import de.clio.core.data.repo.BookRepository
-import de.clio.core.documentfile.CachedDocumentFile
-import de.clio.core.documentfile.CachedDocumentFileFactory
 import de.clio.core.logging.api.Logger
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -20,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -36,10 +35,12 @@ internal constructor(
   private val scanner: MediaScanner,
   private val coverScanner: CoverScanner,
   private val bookRepo: BookRepository,
-  private val documentFileFactory: CachedDocumentFileFactory,
 ) {
 
   public val scannerActive: Flow<Boolean>
+    field = MutableStateFlow(false)
+
+  public val hasUnavailableSources: StateFlow<Boolean>
     field = MutableStateFlow(false)
 
   private val scope = CoroutineScope(
@@ -55,7 +56,10 @@ internal constructor(
     Failed,
   }
 
-  public suspend fun importSource(uri: Uri, type: FolderType): ImportResult = withContext(Dispatchers.IO) {
+  public suspend fun importSource(
+    uri: Uri,
+    type: FolderType,
+  ): ImportResult = withContext(Dispatchers.IO) {
     scanMutex.withLock {
       // Finish registering or rolling back the source if the import screen is recreated.
       withContext(NonCancellable) register@{
@@ -101,13 +105,11 @@ internal constructor(
 
         measureTime {
           scanMutex.withLock {
-            val folders: Map<FolderType, List<CachedDocumentFile>> = audiobookFolders.all()
-              .first()
-              .mapValues { (_, documentFilesWithUri) ->
-                documentFilesWithUri.map {
-                  documentFileFactory.create(it.documentFile.uri)
-                }
-              }
+            val sources = audiobookFolders.sources().first()
+            hasUnavailableSources.value = sources.any { it.documentFile == null }
+            val folders = sources.groupBy { it.type }.mapValues { (_, sources) ->
+              sources.mapNotNull { it.documentFile }
+            }
             scanner.scan(folders)
           }
         }.also {

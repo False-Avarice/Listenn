@@ -194,6 +194,7 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
       bottomSheetViewModel.onItemClick(item)
     },
     onBookFolderClick = bookOverviewViewModel::onBookFolderClick,
+    onReconnectFoldersClick = bookOverviewViewModel::onReconnectFoldersClick,
     onFolderPickerMovedDialogDismiss = bookOverviewViewModel::onFolderPickerMovedDialogDismiss,
     onSearchQueryChange = bookOverviewViewModel::onSearchQueryChange,
     onPermissionBugCardClick = bookOverviewViewModel::onPermissionBugCardClick,
@@ -246,6 +247,7 @@ internal fun BookOverview(
   onReorderQueue: (List<BookId>) -> Unit = {},
   onResumeListening: (BookId) -> Unit = {},
   onAddAudiobook: () -> Unit = {},
+  onReconnectFoldersClick: () -> Unit = {},
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
   onGridColumnCountChange: (Int) -> Unit = {},
   onSortOrderChange: (BookSortOrder) -> Unit = {},
@@ -505,6 +507,18 @@ internal fun BookOverview(
         ) {
           Column(modifier = Modifier.fillMaxWidth()) {
             TopBarContent()
+            if (viewState.showReconnectFolders && viewState.selectedTab == OverviewTab.Books &&
+              viewState.searchQuery.isBlank() && !viewState.inSelectionMode
+            ) {
+              Surface(color = MaterialTheme.colorScheme.background) {
+                TextButton(
+                  onClick = onReconnectFoldersClick,
+                  modifier = Modifier.fillMaxWidth(),
+                ) {
+                  Text(stringResource(StringsR.string.library_folders_reconnect_action))
+                }
+              }
+            }
             Spacer(
               modifier = Modifier
                 .fillMaxWidth()

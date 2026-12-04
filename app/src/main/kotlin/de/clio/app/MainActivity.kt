@@ -130,6 +130,7 @@ class MainActivity : AppCompatActivity() {
         val baseColor = Color(themeColor.parseColor())
         (0.299f * baseColor.red + 0.587f * baseColor.green + 0.114f * baseColor.blue) < 0.45f
       }
+
       @Suppress("DEPRECATION")
       val isDarkTheme = when (themeMode) {
         ThemeMode.Light -> false
@@ -137,6 +138,7 @@ class MainActivity : AppCompatActivity() {
         ThemeMode.Custom -> isCustomDark
         else -> true
       }
+
       @Suppress("DEPRECATION")
       val currentNavColor = when (themeMode) {
         ThemeMode.Light -> android.graphics.Color.WHITE
