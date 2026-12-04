@@ -21,6 +21,8 @@ The repository needs two Actions secrets. Use the same PKCS#12 keystore and alia
 
 From **Actions → Publish Listenn Android release**, run the workflow on `main`. It runs CI, builds and verifies `Listenn.apk`, and publishes a versioned GitHub release with the APK and its SHA-256 checksum.
 
+For an interim build, select **Publish a separately installable preview APK** when running the workflow. It publishes a debug prerelease that can be installed alongside the production app. The preview uses a separate library and needs no distribution keystore.
+
 For a candidate signed on your own machine, place the keystore at `signing/listenn.p12` and supply the password in `LISTENN_SIGNING_PASSWORD`. Then run these commands.
 
 ```sh

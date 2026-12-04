@@ -2,6 +2,11 @@ name: Publish Listenn Android release
 
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Publish a separately installable preview APK
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,7 +16,7 @@ concurrency:
 
 jobs:
   checks:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.preview
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
@@ -60,3 +65,44 @@ jobs:
           gh release create "$tag" Listenn.apk Listenn.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Listenn $version" \
             --generate-notes --latest
+
+  publish-preview:
+    if: github.ref == 'refs/heads/main' && inputs.preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build_setup
+      - name: Build and verify the preview APK
+        run: |
+          set -euo pipefail
+          ./gradlew --no-scan :app:assembleFreeDebug -Plistenn.preview=true
+          preview_dir="$RUNNER_TEMP/listenn-preview"
+          mkdir -p "$preview_dir"
+          apk="$preview_dir/Listenn-preview.apk"
+          cp app/build/outputs/apk/free/debug/app-free-debug.apk "$apk"
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          badging=$("${apksigner%/*}/aapt2" dump badging "$apk")
+          grep -q "^package: name='io.github.falseavarice.listenn.preview'" <<< "$badging"
+          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          "$apksigner" verify "$apk"
+          (cd "$preview_dir" && sha256sum Listenn-preview.apk > Listenn-preview.apk.sha256)
+          printf 'LISTENN_PREVIEW_VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+
+      - name: Publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/listenn-preview"
+          cat > release-notes.md <<'EOF'
+          Preview build for Android 9 and later.
+
+          Download **Listenn-preview.apk**, install it, and open **Listenn [Debug]**. It installs alongside the current Listenn release and has a separate library, settings, and listening progress.
+          EOF
+          gh release create "v$LISTENN_PREVIEW_VERSION-preview.$GITHUB_RUN_NUMBER" \
+            Listenn-preview.apk Listenn-preview.apk.sha256 --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Listenn $LISTENN_PREVIEW_VERSION Preview" \
+            --prerelease --latest=false --notes-file release-notes.md

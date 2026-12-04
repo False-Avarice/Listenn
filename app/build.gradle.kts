@@ -89,6 +89,9 @@ android {
     }
     getByName("debug") {
       isMinifyEnabled = false
+      if (providers.gradleProperty("listenn.preview").orNull == "true") {
+        applicationIdSuffix = ".preview"
+      }
     }
     all {
       signingConfig = appSigningConfig ?: signingConfigs.getByName("debug")
