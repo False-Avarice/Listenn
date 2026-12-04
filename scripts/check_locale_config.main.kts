@@ -7,7 +7,8 @@ val repoRoot = File(".").canonicalFile
 val stringsDir = File(repoRoot, "core/strings/src/main/res")
 val localeConfigFile = File(repoRoot, "app/src/main/res/xml/locales_config.xml")
 val minCoverage = 90
-val baseLocales = setOf("en-US")
+// Keep the languages already offered by Listenn selectable as new strings are added.
+val supportedLocales = setOf("de", "en-US", "gl", "sc")
 val documentBuilderFactory = DocumentBuilderFactory.newInstance().apply {
   isNamespaceAware = true
 }
@@ -78,7 +79,7 @@ val localizedCoverages = stringsDir.listFiles()
   }
   .sortedBy { it.locale }
 
-val expectedLocales = baseLocales + localizedCoverages
+val expectedLocales = supportedLocales + localizedCoverages
   .filter { it.percentage >= minCoverage }
   .map { it.locale }
 
@@ -88,7 +89,7 @@ val unexpected = actualLocales - expectedLocales
 
 if (missing.isNotEmpty() || unexpected.isNotEmpty()) {
   println("Locale config does not match localization coverage.")
-  println("Expected locales (>= ${minCoverage}% coverage plus ${baseLocales.sorted().joinToString()}):")
+  println("Expected locales (>= ${minCoverage}% coverage plus ${supportedLocales.sorted().joinToString()}):")
   println(expectedLocales.sorted().joinToString(", "))
   println("Actual locales:")
   println(actualLocales.sorted().joinToString(", "))
