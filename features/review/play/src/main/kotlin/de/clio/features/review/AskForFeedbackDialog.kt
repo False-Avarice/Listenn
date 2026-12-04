@@ -1,11 +1,11 @@
 ﻿package de.clio.features.review
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import de.clio.core.ui.GlassAlertDialog
 import de.clio.core.strings.R as StringsR
 
 @Composable
@@ -13,7 +13,7 @@ internal fun AskForFeedbackDialog(
   onFeedback: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  AlertDialog(
+  GlassAlertDialog(
     onDismissRequest = onDismiss,
     title = {
       Text(stringResource(StringsR.string.review_feedback_title))

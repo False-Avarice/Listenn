@@ -2,14 +2,11 @@ package de.clio.features.playbackScreen.view
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +26,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import de.clio.core.strings.R
+import de.clio.core.ui.GlassDropdownMenu
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.playbackScreen.BookPlayViewState
 import java.text.DecimalFormat
@@ -51,16 +49,15 @@ internal fun PlaybackMenu(
   var expanded by remember { mutableStateOf(false) }
   val dismissMenu = { expanded = false }
   Box {
-    IconButton(onClick = { expanded = true }, modifier = Modifier.size(48.dp)) {
-      Icon(
-        imageVector = ClioIcons.Menu,
-        tint = tint,
-        contentDescription = stringResource(
-          if (viewState.isLocked) R.string.playback_menu_locked else R.string.playback_menu,
-        ),
-      )
-    }
-    DropdownMenu(
+    PlaybackIconButton(
+      imageVector = ClioIcons.Menu,
+      tint = tint,
+      contentDescription = stringResource(
+        if (viewState.isLocked) R.string.playback_menu_locked else R.string.playback_menu,
+      ),
+      onClick = { expanded = true },
+    )
+    GlassDropdownMenu(
       expanded = expanded,
       onDismissRequest = dismissMenu,
       modifier = Modifier.widthIn(min = 240.dp),

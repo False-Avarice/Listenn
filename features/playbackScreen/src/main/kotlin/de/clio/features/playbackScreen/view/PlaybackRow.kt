@@ -36,14 +36,14 @@ internal fun PlaybackRow(
   onSkipToPrevious: () -> Unit,
 ) {
   val iconColor = if (isCustomBackground) Color.White else MaterialTheme.colorScheme.onSurface
-  val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+  val isDarkSurface = MaterialTheme.colorScheme.onSurface.luminance() > MaterialTheme.colorScheme.surface.luminance()
   val playButtonContainerColor = if (isCustomBackground || isDarkSurface) Color.White else Color(0xFF1C1B1F)
   val playButtonContentColor = if (isCustomBackground || isDarkSurface) Color(0xFF1C1B1F) else Color.White
 
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(horizontal = 8.dp),
+      .padding(horizontal = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceEvenly,
   ) {
@@ -84,7 +84,7 @@ internal fun PlaybackRow(
     // Play/Pause
     PlayButton(
       playing = playing,
-      fabSize = 80.dp,
+      fabSize = 72.dp,
       iconSize = 36.dp,
       containerColor = playButtonContainerColor,
       contentColor = playButtonContentColor,

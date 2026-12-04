@@ -9,12 +9,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.datastore.core.DataStore
@@ -42,9 +38,10 @@ import de.clio.core.data.store.ThemeColorStore
 import de.clio.core.data.store.ThemeModeStore
 import de.clio.core.logging.api.Logger
 import de.clio.core.scanner.MediaScanTrigger
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.LocalAppReady
 import de.clio.core.ui.LocalSharedTransitionScope
+import de.clio.core.ui.usesDarkGlass
 import de.clio.features.review.ReviewFeature
 import de.clio.navigation.Destination
 import de.clio.navigation.NavigationCommand
@@ -126,37 +123,9 @@ class MainActivity : AppCompatActivity() {
         ?: return@setContent
       val themeColor = themeColorStore.data.collectAsState(initial = null).value
         ?: return@setContent
-      val isCustomDark = remember(themeColor) {
-        val baseColor = Color(themeColor.parseColor())
-        (0.299f * baseColor.red + 0.587f * baseColor.green + 0.114f * baseColor.blue) < 0.45f
-      }
+      val isDarkTheme = usesDarkGlass(themeMode, themeColor)
 
-      @Suppress("DEPRECATION")
-      val isDarkTheme = when (themeMode) {
-        ThemeMode.Light -> false
-        ThemeMode.FollowSystem, ThemeMode.Dynamic -> isSystemInDarkTheme()
-        ThemeMode.Custom -> isCustomDark
-        else -> true
-      }
-
-      @Suppress("DEPRECATION")
-      val currentNavColor = when (themeMode) {
-        ThemeMode.Light -> android.graphics.Color.WHITE
-        ThemeMode.Dark -> 0xFF181C24.toInt()
-        ThemeMode.Amoled -> android.graphics.Color.BLACK
-        ThemeMode.CatppuccinMocha -> 0xFF11111B.toInt()
-        ThemeMode.DarkGray, ThemeMode.ClassicYouTube -> 0xFF212121.toInt()
-        ThemeMode.DarkPink -> 0xFF381537.toInt()
-        ThemeMode.DarkBlue -> 0xFF0A224A.toInt()
-        ThemeMode.DarkGreen -> 0xFF0B3B14.toInt()
-        ThemeMode.DarkYellow -> 0xFF453C05.toInt()
-        ThemeMode.DarkOrange -> 0xFF4A2305.toInt()
-        ThemeMode.DarkRed -> 0xFF4D0707.toInt()
-        ThemeMode.Custom -> themeColor.parseColor().toInt()
-        ThemeMode.Dynamic, ThemeMode.DynamicDark, ThemeMode.FollowSystem -> android.graphics.Color.TRANSPARENT
-      }
-
-      DisposableEffect(themeMode, themeColor, isDarkTheme) {
+      DisposableEffect(isDarkTheme) {
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
         insetsController.isAppearanceLightStatusBars = !isDarkTheme
         insetsController.isAppearanceLightNavigationBars = !isDarkTheme
@@ -175,14 +144,10 @@ class MainActivity : AppCompatActivity() {
         if (android.os.Build.VERSION.SDK_INT >= 29) {
           window.isNavigationBarContrastEnforced = false
         }
-        if (android.os.Build.VERSION.SDK_INT < 35 && currentNavColor != android.graphics.Color.TRANSPARENT) {
-          @Suppress("DEPRECATION")
-          window.navigationBarColor = currentNavColor
-        }
         onDispose {}
       }
 
-      ClioTheme(
+      ListennTheme(
         themeMode = themeMode,
         themeColor = themeColor,
       ) {
@@ -205,21 +170,21 @@ class MainActivity : AppCompatActivity() {
                   if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
                     BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
                   } else {
-                    EnterTransition.None togetherWith ExitTransition.None
+                    PageEnterTransition togetherWith PageExitTransition
                   }
                 },
                 popTransitionSpec = {
                   if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
                     BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
                   } else {
-                    EnterTransition.None togetherWith ExitTransition.None
+                    PageEnterTransition togetherWith PageExitTransition
                   }
                 },
                 predictivePopTransitionSpec = {
                   if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
                     BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
                   } else {
-                    EnterTransition.None togetherWith ExitTransition.None
+                    PageEnterTransition togetherWith PageExitTransition
                   }
                 },
 

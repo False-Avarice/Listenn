@@ -22,17 +22,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,7 +63,10 @@ import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
 import de.clio.core.data.BookId
 import de.clio.core.data.BookSortOrder
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassAlertDialog
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.ListennTheme
+import de.clio.core.ui.glassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.bookOverview.bottomSheet.BottomSheetItem
 import de.clio.features.bookOverview.deleteBook.DeleteBookDialog
@@ -300,7 +301,7 @@ internal fun BookOverview(
     }
   }
 
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
     snackbarHost = {
       SnackbarHost(snackbarHostState) { data ->
@@ -314,36 +315,31 @@ internal fun BookOverview(
     },
     bottomBar = {
       if (viewState.inSelectionMode && viewState.selectedTab == OverviewTab.Books) {
-        Surface(
-          color = MaterialTheme.colorScheme.surfaceContainer,
-          tonalElevation = 3.dp,
-          shadowElevation = 8.dp,
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .glassSurface(opacity = 0.94f, elevation = 5.dp)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
-          Column(
-            modifier = Modifier
-              .fillMaxWidth()
-              .windowInsetsPadding(WindowInsets.navigationBars)
-              .padding(horizontal = 16.dp, vertical = 12.dp),
+          Button(
+            onClick = onAddToQueueClick,
+            modifier = Modifier.fillMaxWidth(),
           ) {
-            Button(
-              onClick = onAddToQueueClick,
-              modifier = Modifier.fillMaxWidth(),
-            ) {
-              Icon(
-                imageVector = ClioIcons.PlaylistAdd,
-                contentDescription = null,
-                modifier = Modifier.padding(end = 8.dp),
-              )
-              Text(text = stringResource(StringsR.string.queue_action_add_to_queue))
-            }
+            Icon(
+              imageVector = ClioIcons.PlaylistAdd,
+              contentDescription = null,
+              modifier = Modifier.padding(end = 8.dp),
+            )
+            Text(text = stringResource(StringsR.string.queue_action_add_to_queue))
           }
         }
       } else {
         Spacer(
           Modifier
             .fillMaxWidth()
-            .windowInsetsBottomHeight(WindowInsets.navigationBars)
-            .background(MaterialTheme.colorScheme.background),
+            .windowInsetsBottomHeight(WindowInsets.navigationBars),
         )
       }
     },
@@ -510,42 +506,27 @@ internal fun BookOverview(
             if (viewState.showReconnectFolders && viewState.selectedTab == OverviewTab.Books &&
               viewState.searchQuery.isBlank() && !viewState.inSelectionMode
             ) {
-              Surface(color = MaterialTheme.colorScheme.background) {
-                TextButton(
-                  onClick = onReconnectFoldersClick,
-                  modifier = Modifier.fillMaxWidth(),
-                ) {
-                  Text(stringResource(StringsR.string.library_folders_reconnect_action))
-                }
+              TextButton(
+                onClick = onReconnectFoldersClick,
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 12.dp, vertical = 4.dp)
+                  .glassSurface(opacity = 0.94f),
+              ) {
+                Text(stringResource(StringsR.string.library_folders_reconnect_action))
               }
             }
-            Spacer(
-              modifier = Modifier
-                .fillMaxWidth()
-                .height(16.dp)
-                .background(
-                  Brush.verticalGradient(
-                    colors = listOf(
-                      MaterialTheme.colorScheme.background,
-                      Color.Transparent,
-                    ),
-                  ),
-                ),
-            )
           }
         }
 
         Spacer(
           modifier = Modifier
             .fillMaxWidth()
-            .align(Alignment.BottomCenter)
-            .height(36.dp)
+            .align(Alignment.TopCenter)
+            .windowInsetsTopHeight(WindowInsets.statusBars)
             .background(
               Brush.verticalGradient(
-                colors = listOf(
-                  Color.Transparent,
-                  MaterialTheme.colorScheme.background,
-                ),
+                listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background.copy(alpha = 0.92f)),
               ),
             ),
         )
@@ -565,7 +546,7 @@ private fun Dialog(
 ) {
   when (dialog) {
     BookOverviewViewState.Dialog.FolderPickerMovedToSettings -> {
-      AlertDialog(
+      GlassAlertDialog(
         onDismissRequest = onFolderPickerMovedDialogDismiss,
         icon = {
           Row {
@@ -598,7 +579,7 @@ fun BookOverviewPreview(
   @PreviewParameter(BookOverviewPreviewParameterProvider::class)
   viewState: BookOverviewViewState,
 ) {
-  ClioTheme {
+  ListennTheme {
     BookOverview(
       viewState = viewState,
       onSettingsClick = {},

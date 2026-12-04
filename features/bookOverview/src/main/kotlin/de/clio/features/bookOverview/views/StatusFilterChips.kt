@@ -1,6 +1,7 @@
 package de.clio.features.bookOverview.views
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -28,10 +30,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.BookId
+import de.clio.core.ui.glassSurface
 import de.clio.features.bookOverview.overview.BookOverviewCategory
 import de.clio.features.bookOverview.overview.BookOverviewItemViewState
 import de.clio.core.strings.R as StringsR
@@ -127,23 +132,21 @@ private fun StatusFilterPill(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val colors = MaterialTheme.colorScheme
+  val tint by animateColorAsState(
+    targetValue = if (isSelected) colors.primaryContainer else colors.surfaceContainer,
+    animationSpec = tween(180),
+    label = "Library filter tint",
+  )
   Surface(
     onClick = onClick,
     shape = CircleShape,
-    color = if (isSelected) {
-      MaterialTheme.colorScheme.secondaryContainer
-    } else {
-      MaterialTheme.colorScheme.surfaceContainerLow
-    },
-    border = BorderStroke(
-      width = 1.dp,
-      color = if (isSelected) {
-        MaterialTheme.colorScheme.secondary
-      } else {
-        MaterialTheme.colorScheme.outlineVariant
-      },
-    ),
-    modifier = modifier.height(32.dp),
+    color = Color.Transparent,
+    contentColor = colors.onSurface,
+    modifier = modifier
+      .height(38.dp)
+      .glassSurface(shape = CircleShape, tint = tint, opacity = 0.86f, selected = isSelected)
+      .semantics { selected = isSelected },
   ) {
     Row(
       modifier = Modifier.padding(start = 12.dp, end = 8.dp),
@@ -154,30 +157,18 @@ private fun StatusFilterPill(
         text = label,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-        color = if (isSelected) {
-          MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-          MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        color = if (isSelected) colors.onSurface else colors.onSurfaceVariant,
       )
       Surface(
         shape = CircleShape,
-        color = if (isSelected) {
-          MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.12f)
-        } else {
-          MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-        },
+        color = colors.onSurface.copy(alpha = if (isSelected) 0.14f else 0.08f),
       ) {
         Text(
           text = count.toString(),
           modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
-          color = if (isSelected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-          } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-          },
+          color = if (isSelected) colors.onSurface else colors.onSurfaceVariant,
         )
       }
     }

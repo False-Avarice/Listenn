@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.folders.FolderType
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassCard
+import de.clio.core.ui.ListennTheme
 import de.clio.features.folderPicker.FolderTypeIcon
 import de.clio.core.strings.R as StringsR
 
@@ -28,7 +28,7 @@ internal fun FolderModeSelectionCard(
   onFolderModeSelect: (FolderMode) -> Unit,
   selectedFolderMode: FolderMode?,
 ) {
-  Card(
+  GlassCard(
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp),
@@ -90,7 +90,7 @@ private fun FolderMode.title(): Int {
 @Composable
 @Preview
 private fun FolderModeSelectionCardPreview() {
-  ClioTheme {
+  ListennTheme {
     FolderModeSelectionCard(
       onFolderModeSelect = {},
       selectedFolderMode = FolderMode.Audiobooks,

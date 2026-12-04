@@ -1,19 +1,18 @@
 ﻿package de.clio.features.playbackScreen.view
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.clio.core.ui.GlassButton
 
 @Composable
 internal fun PlaybackIconButton(
@@ -25,20 +24,20 @@ internal fun PlaybackIconButton(
   tint: Color = MaterialTheme.colorScheme.onSurface,
   size: Dp = 48.dp,
 ) {
-  Icon(
-    imageVector = imageVector,
-    contentDescription = contentDescription,
-    tint = tint,
-    modifier = modifier
-      .size(size)
-      .graphicsLayer {
-        alpha = if (enabled) 1f else 0.38f
-      }
-      .clickable(
-        enabled = enabled,
-        interactionSource = remember { MutableInteractionSource() },
-        indication = ripple(bounded = false),
-        onClick = onClick,
-      ),
-  )
+  GlassButton(
+    onClick = onClick,
+    modifier = modifier.size(size),
+    enabled = enabled,
+    tint = if (tint.luminance() > 0.5f) Color(0xFF303B51) else Color(0xFFF0F5FD),
+    contentColor = tint,
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Icon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        tint = tint.copy(alpha = if (enabled) 1f else 0.38f),
+        modifier = Modifier.size(24.dp),
+      )
+    }
+  }
 }

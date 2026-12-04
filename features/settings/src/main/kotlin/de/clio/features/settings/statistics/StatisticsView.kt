@@ -21,10 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
@@ -33,13 +30,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +56,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavEntry
 import coil.compose.AsyncImage
 import de.clio.core.common.rootGraphAs
+import de.clio.core.ui.GlassAlertDialog
+import de.clio.core.ui.GlassCard
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
+import de.clio.core.ui.glassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.navigation.Destination
 import de.clio.navigation.NavEntryProvider
@@ -98,11 +98,11 @@ internal fun StatisticsView(
 
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-  Scaffold(
+  GlassScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         scrollBehavior = scrollBehavior,
         title = {
           Text(stringResource(StringsR.string.statistics_title))
@@ -176,8 +176,9 @@ internal fun StatisticsView(
         item {
           PrimaryTabRow(
             selectedTabIndex = viewState.selectedTab.ordinal,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glassSurface(),
             containerColor = Color.Transparent,
+            divider = {},
           ) {
             Tab(
               selected = viewState.selectedTab == StatisticsTab.YEARS,
@@ -216,13 +217,10 @@ internal fun StatisticsView(
                   Column(
                     modifier = Modifier
                       .weight(1f)
-                      .clip(MaterialTheme.shapes.small)
-                      .background(
-                        if (isSelected) {
-                          MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                          MaterialTheme.colorScheme.surfaceContainerLow
-                        },
+                      .glassSurface(
+                        shape = MaterialTheme.shapes.small,
+                        tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        selected = isSelected,
                       )
                       .clickable { viewModel.onYearClick(item.year) }
                       .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -231,7 +229,7 @@ internal fun StatisticsView(
                       text = item.year,
                       style = MaterialTheme.typography.titleMedium,
                       fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                      color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                      color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -265,7 +263,7 @@ internal fun StatisticsView(
   }
 
   if (viewState.showClearDialog) {
-    AlertDialog(
+    GlassAlertDialog(
       onDismissRequest = viewModel::onDismissClearDialog,
       title = { Text(stringResource(StringsR.string.statistics_clear_all)) },
       text = { Text(stringResource(StringsR.string.statistics_clear_confirm)) },
@@ -290,16 +288,12 @@ private fun SummarySection(
 ) {
   val selectedYearData = viewState.selectedYearData
 
-  Card(
+  GlassCard(
     shape = MaterialTheme.shapes.large,
     modifier = Modifier
       .fillMaxWidth()
       .height(150.dp),
-    colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ),
-    border = null,
-    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    tint = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     if (selectedYearData != null) {
       YearDiagramContent(
@@ -553,12 +547,10 @@ private fun OverallSummaryContent(viewState: StatisticsViewState) {
 
 @Composable
 private fun MonthlyStatCard(item: StatisticsViewState.MonthlyStatItem) {
-  Card(
+  GlassCard(
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
-    colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ),
+    tint = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     Column(
       modifier = Modifier
@@ -599,12 +591,10 @@ private fun MonthlyStatCard(item: StatisticsViewState.MonthlyStatItem) {
 
 @Composable
 private fun BookStatCard(item: StatisticsViewState.BookStatItem) {
-  Card(
+  GlassCard(
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
-    colors = CardDefaults.cardColors(
-      containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ),
+    tint = MaterialTheme.colorScheme.surfaceContainerLow,
   ) {
     Row(
       modifier = Modifier

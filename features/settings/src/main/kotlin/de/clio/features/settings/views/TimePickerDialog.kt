@@ -1,13 +1,14 @@
 ﻿package de.clio.features.settings.views
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import de.clio.core.ui.GlassAlertDialog
 import de.clio.core.strings.R as StringsR
 
 @Composable
@@ -16,13 +17,15 @@ fun TimePickerDialog(
   initialMinute: Int,
   onConfirm: (TimePickerState) -> Unit,
   onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val timePickerState = rememberTimePickerState(
     initialHour = initialHour,
     initialMinute = initialMinute,
   )
 
-  AlertDialog(
+  GlassAlertDialog(
+    modifier = modifier,
     onDismissRequest = onDismiss,
     dismissButton = {
       TextButton(onClick = { onDismiss() }) {

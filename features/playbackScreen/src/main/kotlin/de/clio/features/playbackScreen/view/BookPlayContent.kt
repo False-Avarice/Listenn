@@ -1,8 +1,7 @@
 package de.clio.features.playbackScreen.view
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,17 +12,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.BookId
 import de.clio.core.data.PlaybackBackgroundStyle
+import de.clio.core.ui.glassSurface
 import de.clio.features.playbackScreen.BookPlayViewState
 import kotlin.time.Duration
 import de.clio.core.strings.R as StringsR
@@ -45,15 +47,37 @@ internal fun BookPlayContent(
   onChapterClick: (Int) -> Unit = {},
 ) {
   val isCustomBackground = viewState.backgroundStyle != PlaybackBackgroundStyle.Solid
-  val isGlass = viewState.backgroundStyle == PlaybackBackgroundStyle.Glassmorphism
-  val contentModifier = if (isGlass) {
-    Modifier
-      .padding(horizontal = 16.dp, vertical = 8.dp)
-      .clip(RoundedCornerShape(24.dp))
-      .background(Color.White.copy(alpha = 0.1f))
-      .padding(16.dp)
-  } else {
-    Modifier
+  val panelTint = if (isCustomBackground) Color(0xFF182239) else MaterialTheme.colorScheme.surfaceContainer
+  val lightForeground = isCustomBackground || MaterialTheme.colorScheme.onSurface.luminance() > panelTint.luminance()
+  val controls: @Composable () -> Unit = {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .glassSurface(tint = panelTint, opacity = 0.76f, elevation = 6.dp, lightForeground = lightForeground)
+        .padding(vertical = 10.dp),
+    ) {
+      PlaybackProgress(
+        viewState = viewState,
+        isCustomBackground = isCustomBackground,
+        onChapterClick = onChapterClick,
+        onSeek = onSeek,
+        onChapterSeek = onChapterSeek,
+      )
+      Spacer(modifier = Modifier.size(10.dp))
+      PlaybackRow(
+        playing = viewState.playing,
+        showChapterNavigation = viewState.showPreviousNextButtons,
+        isLocked = viewState.isLocked,
+        isCustomBackground = isCustomBackground,
+        rewindTimeInSeconds = viewState.rewindTimeInSeconds,
+        fastForwardTimeInSeconds = viewState.fastForwardTimeInSeconds,
+        onPlayClick = onPlayClick,
+        onRewindClick = onRewindClick,
+        onFastForwardClick = onFastForwardClick,
+        onSkipToNext = onSkipToNext,
+        onSkipToPrevious = onSkipToPrevious,
+      )
+    }
   }
 
   val swipeUpModifier = if (!viewState.isLocked && viewState.playerButtonVisibility.showQueue) {
@@ -95,7 +119,6 @@ internal fun BookPlayContent(
       modifier = Modifier
         .fillMaxSize()
         .padding(contentPadding)
-        .then(contentModifier)
         .then(swipeUpModifier),
     ) {
       CoverRow(
@@ -108,33 +131,14 @@ internal fun BookPlayContent(
           .weight(1F)
           .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
       )
-      Column(
+      Box(
         modifier = Modifier
-          .fillMaxHeight()
-          .weight(1F),
-        verticalArrangement = Arrangement.Center,
+          .weight(1f)
+          .align(Alignment.CenterVertically)
+          .padding(end = 12.dp, top = 4.dp, bottom = 4.dp)
+          .verticalScroll(rememberScrollState()),
       ) {
-        PlaybackProgress(
-          viewState = viewState,
-          isCustomBackground = isCustomBackground,
-          onChapterClick = onChapterClick,
-          onSeek = onSeek,
-          onChapterSeek = onChapterSeek,
-        )
-        Spacer(modifier = Modifier.size(16.dp))
-        PlaybackRow(
-          playing = viewState.playing,
-          showChapterNavigation = viewState.showPreviousNextButtons,
-          isLocked = viewState.isLocked,
-          isCustomBackground = isCustomBackground,
-          rewindTimeInSeconds = viewState.rewindTimeInSeconds,
-          fastForwardTimeInSeconds = viewState.fastForwardTimeInSeconds,
-          onPlayClick = onPlayClick,
-          onRewindClick = onRewindClick,
-          onFastForwardClick = onFastForwardClick,
-          onSkipToNext = onSkipToNext,
-          onSkipToPrevious = onSkipToPrevious,
-        )
+        controls()
       }
     }
   } else {
@@ -143,8 +147,7 @@ internal fun BookPlayContent(
         .fillMaxSize()
         .then(swipeUpModifier)
         .padding(top = contentPadding.calculateTopPadding())
-        .navigationBarsPadding()
-        .then(contentModifier),
+        .navigationBarsPadding(),
     ) {
       CoverRow(
         bookId = bookId,
@@ -157,28 +160,9 @@ internal fun BookPlayContent(
           .padding(horizontal = 16.dp, vertical = 8.dp),
       )
 
-      PlaybackProgress(
-        viewState = viewState,
-        isCustomBackground = isCustomBackground,
-        onChapterClick = onChapterClick,
-        onSeek = onSeek,
-        onChapterSeek = onChapterSeek,
-      )
-      Spacer(modifier = Modifier.size(16.dp))
-      PlaybackRow(
-        playing = viewState.playing,
-        showChapterNavigation = viewState.showPreviousNextButtons,
-        isLocked = viewState.isLocked,
-        isCustomBackground = isCustomBackground,
-        rewindTimeInSeconds = viewState.rewindTimeInSeconds,
-        fastForwardTimeInSeconds = viewState.fastForwardTimeInSeconds,
-        onPlayClick = onPlayClick,
-        onRewindClick = onRewindClick,
-        onFastForwardClick = onFastForwardClick,
-        onSkipToNext = onSkipToNext,
-        onSkipToPrevious = onSkipToPrevious,
-      )
-      Spacer(modifier = Modifier.size(24.dp))
+      Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
+        controls()
+      }
     }
   }
 }

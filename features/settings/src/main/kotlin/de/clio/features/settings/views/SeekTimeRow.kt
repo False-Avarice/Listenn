@@ -3,13 +3,13 @@
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import de.clio.core.ui.GlassListItem
 import de.clio.core.strings.R as StringsR
 
 @Composable
@@ -19,11 +19,10 @@ internal fun SeekTimeRow(
   seconds: Int,
   onClick: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier
-      .clickable {
-        onClick()
-      }
+  GlassListItem(
+    onClick = {
+      onClick()
+    }
       .fillMaxWidth(),
     leadingContent = {
       Icon(

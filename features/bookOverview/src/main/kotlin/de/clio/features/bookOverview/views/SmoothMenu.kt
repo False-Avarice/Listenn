@@ -23,6 +23,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import de.clio.core.ui.glassSurface
 
 @Immutable
 private class SmoothMenuPositionProvider(
@@ -108,22 +110,22 @@ internal fun SmoothDropdownMenu(
         visibleState = transitionState,
         enter = fadeIn(animationSpec = tween(durationMillis = 200, easing = LinearOutSlowInEasing)) +
           scaleIn(
-            initialScale = 0.8f,
+            initialScale = 0.93f,
             transformOrigin = TransformOrigin(1f, 0f),
             animationSpec = tween(durationMillis = 200, easing = LinearOutSlowInEasing),
           ),
         exit = fadeOut(animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing)) +
           scaleOut(
-            targetScale = 0.8f,
+            targetScale = 0.95f,
             transformOrigin = TransformOrigin(1f, 0f),
             animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
           ),
       ) {
         Surface(
-          modifier = modifier,
-          shape = MaterialTheme.shapes.extraSmall,
-          color = MaterialTheme.colorScheme.surfaceContainer,
-          shadowElevation = 4.dp,
+          modifier = modifier.glassSurface(shape = MaterialTheme.shapes.medium, opacity = 0.98f, elevation = 8.dp),
+          shape = MaterialTheme.shapes.medium,
+          color = Color.Transparent,
+          contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
           Column(
             modifier = Modifier

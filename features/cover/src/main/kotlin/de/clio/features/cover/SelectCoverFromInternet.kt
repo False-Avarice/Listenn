@@ -1,16 +1,19 @@
 ﻿package de.clio.features.cover
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavEntry
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import de.clio.core.common.rootGraphAs
 import de.clio.core.data.BookId
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.ListennTheme
+import de.clio.core.ui.glassBackdrop
 import de.clio.features.cover.api.SearchResponse
 import de.clio.navigation.Destination
 import de.clio.navigation.NavEntryProvider
@@ -67,16 +70,16 @@ private fun SelectCoverFromInternet(
   onRetry: () -> Unit,
   onQueryChange: (String) -> Unit,
 ) {
-  Box {
-    CoverSearchBar(
-      onCloseClick = onCloseClick,
-      onQueryChange = onQueryChange,
-      viewState = viewState,
-    )
+  Box(Modifier.fillMaxSize().glassBackdrop()) {
     CoverContents(
       viewState = viewState,
       onCoverClick = onCoverClick,
       onRetry = onRetry,
+    )
+    CoverSearchBar(
+      onCloseClick = onCloseClick,
+      onQueryChange = onQueryChange,
+      viewState = viewState,
     )
   }
 }
@@ -84,7 +87,7 @@ private fun SelectCoverFromInternet(
 @Preview
 @Composable
 private fun ErrorPreview() {
-  ClioTheme {
+  ListennTheme {
     Surface {
       SelectCoverFromInternet(
         viewState = SelectCoverFromInternetViewModel.ViewState.Error("Searching..."),
@@ -100,7 +103,7 @@ private fun ErrorPreview() {
 @Preview
 @Composable
 private fun ListPreview() {
-  ClioTheme {
+  ListennTheme {
     Surface {
       val element = SearchResponse.ImageResult(
         width = 100,

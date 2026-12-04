@@ -10,14 +10,11 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +27,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassListItem
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.settings.SettingsListener
 import de.clio.features.settings.SettingsViewEffect
@@ -48,7 +48,7 @@ import de.clio.core.strings.R as StringsR
 @Composable
 @Preview
 private fun SettingsPreview() {
-  ClioTheme {
+  ListennTheme {
     Settings(
       SettingsViewState.preview(),
       SettingsListener.noop(),
@@ -63,13 +63,13 @@ private fun Settings(
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-  Scaffold(
+  GlassScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     snackbarHost = {
       SnackbarHost(hostState = snackbarHostState)
     },
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         scrollBehavior = scrollBehavior,
         title = {
           Text(stringResource(StringsR.string.settings_action_open))
@@ -106,8 +106,8 @@ private fun Settings(
         }
       }
       item {
-        ListItem(
-          modifier = Modifier.clickable { listener.openFolderPicker() },
+        GlassListItem(
+          onClick = { listener.openFolderPicker() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Book,
@@ -137,8 +137,8 @@ private fun Settings(
         CompletionThresholdRow(viewState.completionThresholdInSeconds, listener::onCompletionThresholdRowClick)
       }
       item {
-        ListItem(
-          modifier = Modifier.clickable { listener.openPlayerControlsSettings() },
+        GlassListItem(
+          onClick = { listener.openPlayerControlsSettings() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Tune,
@@ -158,8 +158,8 @@ private fun Settings(
         }
       }
       item {
-        ListItem(
-          modifier = Modifier.clickable { listener.toggleGrid() },
+        GlassListItem(
+          onClick = { listener.toggleGrid() },
           leadingContent = {
             val icon = if (viewState.useGrid) {
               ClioIcons.GridView
@@ -218,8 +218,8 @@ private fun Settings(
 
       if (viewState.showSupportDevelopment) {
         item {
-          ListItem(
-            modifier = Modifier.clickable { listener.openSupportVoice() },
+          GlassListItem(
+            onClick = { listener.openSupportVoice() },
             leadingContent = {
               Icon(
                 imageVector = ClioIcons.Favorite,
@@ -237,8 +237,8 @@ private fun Settings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { listener.openStatistics() },
+        GlassListItem(
+          onClick = { listener.openStatistics() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Analytics,
@@ -255,8 +255,8 @@ private fun Settings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { listener.openBugReport() },
+        GlassListItem(
+          onClick = { listener.openBugReport() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.BugReport,
@@ -297,8 +297,8 @@ private fun OpenLastBookOnStartupRow(
   enabled: Boolean,
   toggle: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier.clickable { toggle() },
+  GlassListItem(
+    onClick = { toggle() },
     leadingContent = {
       Icon(
         imageVector = ClioIcons.Undo, // Or find a better icon, history/undo seems okay for "last"
@@ -324,8 +324,8 @@ private fun OnlineCoverRow(
   enabled: Boolean,
   toggle: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier.clickable { toggle() },
+  GlassListItem(
+    onClick = { toggle() },
     leadingContent = {
       Icon(
         imageVector = ClioIcons.Language,
@@ -351,8 +351,8 @@ private fun HideActiveBookInOverviewRow(
   enabled: Boolean,
   toggle: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier.clickable { toggle() },
+  GlassListItem(
+    onClick = { toggle() },
     leadingContent = {
       Icon(
         imageVector = ClioIcons.LibraryBooks,
@@ -378,8 +378,8 @@ private fun RememberSelectedCategoryRow(
   enabled: Boolean,
   toggle: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier.clickable { toggle() },
+  GlassListItem(
+    onClick = { toggle() },
     leadingContent = {
       Icon(
         imageVector = ClioIcons.Tune,
@@ -405,8 +405,8 @@ private fun AnalyticsRow(
   analyticsEnabled: Boolean,
   toggle: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier.clickable { toggle() },
+  GlassListItem(
+    onClick = { toggle() },
     leadingContent = {
       Icon(
         imageVector = ClioIcons.Analytics,

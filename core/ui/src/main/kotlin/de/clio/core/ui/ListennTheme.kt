@@ -3,72 +3,83 @@ package de.clio.core.ui
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.rememberDynamicColorScheme
 import de.clio.core.data.ThemeColor
 import de.clio.core.data.ThemeMode
 
-val VoiceBlue = Color(0xFF003b7f)
+private val ListennBlue = Color(0xFF2365AB)
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val GlassShapes = Shapes(
+  extraSmall = RoundedCornerShape(10.dp),
+  small = RoundedCornerShape(16.dp),
+  medium = RoundedCornerShape(22.dp),
+  large = RoundedCornerShape(28.dp),
+  extraLarge = RoundedCornerShape(34.dp),
+)
+
+private val GlassTypography = Typography().let {
+  it.copy(
+    displayMedium = it.displayMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-1.6).sp),
+    headlineLarge = it.headlineLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp),
+    headlineMedium = it.headlineMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.65).sp),
+    headlineSmall = it.headlineSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.45).sp),
+    titleLarge = it.titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp),
+    titleMedium = it.titleMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+    labelMedium = it.labelMedium.copy(letterSpacing = 0.1.sp, fontFeatureSettings = "tnum"),
+    labelSmall = it.labelSmall.copy(letterSpacing = 0.1.sp, fontFeatureSettings = "tnum"),
+  )
+}
+
 @Composable
-fun ClioTheme(
+fun usesDarkGlass(
+  themeMode: ThemeMode,
+  themeColor: ThemeColor,
+): Boolean = when (themeMode) {
+  ThemeMode.Light -> false
+  ThemeMode.FollowSystem, ThemeMode.Dynamic -> isSystemInDarkTheme()
+  ThemeMode.Custom -> remember(themeColor) {
+    val baseColor = Color(themeColor.parseColor())
+    (0.299f * baseColor.red + 0.587f * baseColor.green + 0.114f * baseColor.blue) < 0.45f
+  }
+  else -> true
+}
+
+@Composable
+fun ListennTheme(
   themeMode: ThemeMode = ThemeMode.DynamicDark,
   themeColor: ThemeColor = ThemeColor(),
   content: @Composable () -> Unit,
 ) {
-  val isCustomDark = remember(themeColor) {
-    val baseColor = Color(themeColor.parseColor())
-    (0.299f * baseColor.red + 0.587f * baseColor.green + 0.114f * baseColor.blue) < 0.45f
-  }
-  val darkTheme = when (themeMode) {
-    ThemeMode.Light -> false
-    ThemeMode.FollowSystem, ThemeMode.Dynamic -> isSystemInDarkTheme()
-    ThemeMode.Custom -> isCustomDark
-    else -> true
-  }
-  val themedContent = remember(content) {
-    movableContentOf {
-      content()
-    }
-  }
-
-  when (themeMode) {
+  val darkTheme = usesDarkGlass(themeMode, themeColor)
+  val colorScheme = when (themeMode) {
     ThemeMode.Dynamic, ThemeMode.DynamicDark -> {
-      if (Build.VERSION.SDK_INT >= 31) {
-        MaterialExpressiveTheme(
-          colorScheme = systemDynamicColorScheme(darkTheme),
-        ) {
-          themedContent()
-        }
+      val scheme = if (Build.VERSION.SDK_INT >= 31) {
+        systemDynamicColorScheme(darkTheme)
       } else {
-        val scheme = rememberDynamicColorScheme(
-          primary = VoiceBlue,
-          secondary = Color(0xFF5E6F95),
-          isDark = darkTheme,
-          style = PaletteStyle.Expressive,
-          specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        )
-        MaterialExpressiveTheme(colorScheme = scheme) {
-          themedContent()
-        }
+        rememberDynamicColorScheme(primary = ListennBlue, isDark = darkTheme)
       }
+      scheme.withGlassNeutrals(darkTheme)
     }
     ThemeMode.Amoled -> {
-      val scheme = rememberDynamicColorScheme(
+      rememberDynamicColorScheme(
         primary = Color(0xFFE5E5E5),
         secondary = Color(0xFFCCCCCC),
         neutral = Color.Black,
@@ -99,12 +110,9 @@ fun ClioTheme(
           )
         },
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.CatppuccinMocha -> {
-      val scheme = rememberDynamicColorScheme(
+      rememberDynamicColorScheme(
         primary = Color(0xFFCBA6F7),
         secondary = Color(0xFF89B4FA),
         neutral = Color(0xFF1E1E2E),
@@ -133,12 +141,9 @@ fun ClioTheme(
           )
         },
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkGray, ThemeMode.ClassicYouTube -> {
-      val scheme = rememberDynamicColorScheme(
+      rememberDynamicColorScheme(
         primary = Color(0xFFE2E2E2),
         secondary = Color(0xFFB0B0B0),
         neutral = Color(0xFF0F0F0F),
@@ -169,12 +174,9 @@ fun ClioTheme(
           )
         },
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkPink -> {
-      val scheme = rememberPresetColorScheme(
+      rememberPresetColorScheme(
         primary = Color(0xFFF48FB1),
         onPrimary = Color(0xFF4A0027),
         bgColor = Color(0xFF381537),
@@ -184,12 +186,9 @@ fun ClioTheme(
         onBgColor = Color(0xFFFDF0F5),
         onSurfaceVarColor = Color(0xFFE2BFD2),
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkBlue -> {
-      val scheme = rememberPresetColorScheme(
+      rememberPresetColorScheme(
         primary = Color(0xFF82B1FF),
         onPrimary = Color(0xFF002766),
         bgColor = Color(0xFF0A224A),
@@ -199,12 +198,9 @@ fun ClioTheme(
         onBgColor = Color(0xFFF0F4FF),
         onSurfaceVarColor = Color(0xFFB4C8E8),
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkGreen -> {
-      val scheme = rememberPresetColorScheme(
+      rememberPresetColorScheme(
         primary = Color(0xFF81C784),
         onPrimary = Color(0xFF00390F),
         bgColor = Color(0xFF0B3B14),
@@ -214,12 +210,9 @@ fun ClioTheme(
         onBgColor = Color(0xFFF0F9F1),
         onSurfaceVarColor = Color(0xFFB5D8B8),
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkYellow -> {
-      val scheme = rememberPresetColorScheme(
+      rememberPresetColorScheme(
         primary = Color(0xFFFFD54F),
         onPrimary = Color(0xFF3B2F00),
         bgColor = Color(0xFF453C05),
@@ -229,12 +222,9 @@ fun ClioTheme(
         onBgColor = Color(0xFFFFFDF0),
         onSurfaceVarColor = Color(0xFFDDD5A8),
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkOrange -> {
-      val scheme = rememberPresetColorScheme(
+      rememberPresetColorScheme(
         primary = Color(0xFFFFAB40),
         onPrimary = Color(0xFF421900),
         bgColor = Color(0xFF4A2305),
@@ -244,12 +234,9 @@ fun ClioTheme(
         onBgColor = Color(0xFFFFF6F0),
         onSurfaceVarColor = Color(0xFFE5C4AC),
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.DarkRed -> {
-      val scheme = rememberPresetColorScheme(
+      rememberPresetColorScheme(
         primary = Color(0xFFFF5252),
         onPrimary = Color(0xFF4A0000),
         bgColor = Color(0xFF4D0707),
@@ -259,20 +246,15 @@ fun ClioTheme(
         onBgColor = Color(0xFFFFF0F0),
         onSurfaceVarColor = Color(0xFFE2B7B7),
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.Custom -> {
       val baseColor = Color(themeColor.parseColor())
-      val lum = 0.299f * baseColor.red + 0.587f * baseColor.green + 0.114f * baseColor.blue
-      val isCustomDark = lum < 0.45f
 
       val hsv = FloatArray(3)
       android.graphics.Color.colorToHSV(baseColor.toArgb(), hsv)
       val effectiveHue = if (hsv[1] >= 0.12f) hsv[0] else themeColor.hue.toFloat()
 
-      val primary = if (isCustomDark) {
+      val primary = if (darkTheme) {
         Color(android.graphics.Color.HSVToColor(floatArrayOf(effectiveHue, 0.65f, 0.95f)))
       } else {
         Color(android.graphics.Color.HSVToColor(floatArrayOf(effectiveHue, 0.80f, 0.45f)))
@@ -283,7 +265,7 @@ fun ClioTheme(
       val containerHigh: Color
       val containerHighest: Color
 
-      if (isCustomDark) {
+      if (darkTheme) {
         containerLow = Color.White.copy(alpha = 0.06f).compositeOver(baseColor)
         container = Color.White.copy(alpha = 0.10f).compositeOver(baseColor)
         containerHigh = Color.White.copy(alpha = 0.14f).compositeOver(baseColor)
@@ -295,16 +277,16 @@ fun ClioTheme(
         containerHighest = Color.Black.copy(alpha = 0.10f).compositeOver(baseColor)
       }
 
-      val onBg = if (isCustomDark) Color(0xFFF1F1F1) else Color(0xFF1C1B1F)
-      val onSurface = if (isCustomDark) Color(0xFFF1F1F1) else Color(0xFF1C1B1F)
-      val onSurfaceVar = if (isCustomDark) Color(0xFFB0B0B0) else Color(0xFF49454F)
-      val onPri = if (isCustomDark) Color(0xFF1A1A1A) else Color.White
+      val onBg = if (darkTheme) Color(0xFFF1F1F1) else Color(0xFF1C1B1F)
+      val onSurface = if (darkTheme) Color(0xFFF1F1F1) else Color(0xFF1C1B1F)
+      val onSurfaceVar = if (darkTheme) Color(0xFFB0B0B0) else Color(0xFF49454F)
+      val onPri = if (darkTheme) Color(0xFF1A1A1A) else Color.White
 
-      val scheme = rememberDynamicColorScheme(
+      rememberDynamicColorScheme(
         primary = primary,
         neutral = baseColor,
         neutralVariant = container,
-        isDark = isCustomDark,
+        isDark = darkTheme,
         style = PaletteStyle.TonalSpot,
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
         modifyColorScheme = {
@@ -328,23 +310,57 @@ fun ClioTheme(
           )
         },
       )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
     }
     ThemeMode.FollowSystem, ThemeMode.Light, ThemeMode.Dark -> {
-      val scheme = rememberDynamicColorScheme(
-        primary = VoiceBlue,
-        secondary = Color(0xFF5E6F95),
+      rememberDynamicColorScheme(
+        primary = ListennBlue,
+        secondary = Color(0xFF605B9E),
         isDark = darkTheme,
-        style = PaletteStyle.Expressive,
+        style = PaletteStyle.TonalSpot,
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
-      )
-      MaterialExpressiveTheme(colorScheme = scheme) {
-        themedContent()
-      }
+      ).withGlassNeutrals(darkTheme)
     }
   }
+  MaterialTheme(
+    colorScheme = colorScheme,
+    shapes = GlassShapes,
+    typography = GlassTypography,
+    content = content,
+  )
+}
+
+private fun ColorScheme.withGlassNeutrals(dark: Boolean): ColorScheme = if (dark) {
+  copy(
+    background = Color(0xFF0D1423),
+    surface = Color(0xFF101827),
+    surfaceDim = Color(0xFF0D1423),
+    surfaceBright = Color(0xFF303D55),
+    surfaceContainerLowest = Color(0xFF0B1220),
+    surfaceContainerLow = Color(0xFF141F32),
+    surfaceContainer = Color(0xFF1B2940),
+    surfaceContainerHigh = Color(0xFF24344E),
+    surfaceContainerHighest = Color(0xFF30425E),
+    onBackground = Color(0xFFF1F5FD),
+    onSurface = Color(0xFFF1F5FD),
+    onSurfaceVariant = Color(0xFFC0CDDF),
+    outlineVariant = Color(0xFF3F4E66),
+  )
+} else {
+  copy(
+    background = Color(0xFFE6EEF9),
+    surface = Color(0xFFF2F6FD),
+    surfaceDim = Color(0xFFD9E5F5),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFEFF5FD),
+    surfaceContainer = Color(0xFFE7EFFB),
+    surfaceContainerHigh = Color(0xFFDCE8F8),
+    surfaceContainerHighest = Color(0xFFD1DFF2),
+    onBackground = Color(0xFF142134),
+    onSurface = Color(0xFF142134),
+    onSurfaceVariant = Color(0xFF485972),
+    outlineVariant = Color(0xFFBAC9DE),
+  )
 }
 
 @Composable

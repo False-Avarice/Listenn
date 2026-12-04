@@ -1,6 +1,5 @@
 package de.clio.features.bookOverview.views
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.BookSortOrder
+import de.clio.core.ui.glassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.bookOverview.overview.BookOverviewCategory
 import de.clio.features.bookOverview.overview.OverviewTab
@@ -143,12 +143,11 @@ internal fun HeaderActions(
           onTabSelect(if (selectedTab == OverviewTab.Queue) OverviewTab.Books else OverviewTab.Queue)
         },
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-        border = BorderStroke(
-          width = 1.dp,
-          color = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-        ),
-        modifier = Modifier.height(32.dp),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+          .height(36.dp)
+          .glassSurface(shape = CircleShape, selected = selectedTab == OverviewTab.Queue),
       ) {
         Row(
           modifier = Modifier.padding(horizontal = 8.dp),

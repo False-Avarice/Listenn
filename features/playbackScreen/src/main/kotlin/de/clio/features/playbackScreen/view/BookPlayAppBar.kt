@@ -57,21 +57,23 @@ internal fun BookPlayAppBar(
 
   Column {
     TopAppBar(
+      modifier = Modifier.padding(horizontal = 8.dp),
       colors = appBarColors,
+      expandedHeight = 54.dp,
       navigationIcon = {
         CloseIcon(onCloseClick, tint = contentColor)
       },
       actions = appBarActions,
       title = {
         if (useLandscapeLayout) {
-          AppBarTitle(viewState.title, maxLines = 1)
+          AppBarTitle(viewState.title, maxLines = 1, color = contentColor)
         }
       },
     )
     if (!useLandscapeLayout) {
       AppBarTitle(
         title = viewState.title,
-        modifier = Modifier.padding(horizontal = 16.dp),
+        modifier = Modifier.padding(horizontal = 20.dp),
         color = contentColor,
       )
     }

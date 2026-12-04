@@ -1,9 +1,7 @@
 package de.clio.features.bookOverview.views
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,8 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.clio.core.data.BookId
+import de.clio.core.ui.GlassCard
 import de.clio.core.strings.R as StringsR
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -41,20 +38,12 @@ internal fun BookCard(
   clickable: Boolean = true,
   content: @Composable () -> Unit,
 ) {
-  val containerColor = if (isSelected) {
-    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-  } else {
-    MaterialTheme.colorScheme.surfaceContainer
-  }
-  val border = if (isSelected) {
-    BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-  } else {
-    null
-  }
-
+  val shape = MaterialTheme.shapes.medium
+  val tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
   val cardModifier = if (clickable) {
     modifier
       .fillMaxWidth()
+      .clip(shape)
       .combinedClickable(
         onClick = { onBookClick(bookId) },
         onLongClick = onBookLongClick?.let { { it(bookId) } },
@@ -63,12 +52,10 @@ internal fun BookCard(
     modifier.fillMaxWidth()
   }
 
-  Card(
-    shape = MaterialTheme.shapes.medium,
-    colors = CardDefaults.cardColors(
-      containerColor = containerColor,
-    ),
-    border = border,
+  GlassCard(
+    shape = shape,
+    tint = tint,
+    selected = isSelected,
     modifier = cardModifier,
   ) {
     content()

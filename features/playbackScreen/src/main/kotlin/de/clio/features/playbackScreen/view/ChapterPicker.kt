@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +57,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import de.clio.core.data.PlaybackBackgroundStyle
+import de.clio.core.ui.glassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.playbackScreen.BookPlayViewState.BookPlayChapter
 import de.clio.core.strings.R as StringsR
@@ -92,8 +92,8 @@ internal fun ChapterPicker(
   ) {
     AnimatedVisibility(
       visibleState = visibility,
-      enter = fadeIn(tween(220)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.78f, transformOrigin = pivot),
-      exit = fadeOut(tween(150)) + scaleOut(tween(150, easing = FastOutSlowInEasing), targetScale = 0.78f, transformOrigin = pivot),
+      enter = fadeIn(tween(220)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.92f, transformOrigin = pivot),
+      exit = fadeOut(tween(150)) + scaleOut(tween(150, easing = FastOutSlowInEasing), targetScale = 0.95f, transformOrigin = pivot),
     ) {
       ChapterList(
         chapterName = chapterName,
@@ -167,16 +167,18 @@ private fun ChapterList(
     if (chapters.isNotEmpty()) listState.scrollToItem(initialIndex)
   }
 
+  val shape = MaterialTheme.shapes.large
   Surface(
-    modifier = modifier,
-    color = containerColor,
-    shape = RoundedCornerShape(20.dp),
-    border = BorderStroke(
-      width = 1.dp,
-      color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isDarkSurface) 0.35f else 0.5f),
+    modifier = modifier.glassSurface(
+      shape = shape,
+      tint = containerColor,
+      opacity = 0.98f,
+      elevation = 12.dp,
+      lightForeground = isDarkSurface,
     ),
-    tonalElevation = 8.dp,
-    shadowElevation = 16.dp,
+    color = Color.Transparent,
+    contentColor = onSurfaceColor,
+    shape = shape,
   ) {
     Column {
       val closeLabel = stringResource(StringsR.string.playback_chapter_hide_list)

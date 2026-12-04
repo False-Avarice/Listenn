@@ -11,12 +11,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,6 +25,9 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
+import de.clio.core.ui.GlassListItem
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.navigation.Destination
 import de.clio.navigation.NavEntryProvider
@@ -44,10 +44,10 @@ private fun DeveloperSettings(
   viewModel: DeveloperSettingsViewModel,
 ) {
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-  Scaffold(
+  GlassScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         scrollBehavior = scrollBehavior,
         title = {
           Text("Developer Menu")
@@ -73,7 +73,7 @@ private fun DeveloperSettings(
   ) { contentPadding ->
     LazyColumn(contentPadding = contentPadding) {
       item {
-        ListItem(
+        GlassListItem(
           trailingContent = {
             TextButton(
               onClick = {
@@ -94,7 +94,7 @@ private fun DeveloperSettings(
         item {
           val clipboard = LocalClipboard.current
           val scope = rememberCoroutineScope()
-          ListItem(
+          GlassListItem(
             trailingContent = {
               TextButton(
                 onClick = {

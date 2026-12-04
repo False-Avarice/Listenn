@@ -25,11 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -64,6 +62,8 @@ import androidx.compose.ui.window.DialogProperties
 import de.clio.core.data.PlaybackBackgroundStyle
 import de.clio.core.data.ThemeColor
 import de.clio.core.data.ThemeMode
+import de.clio.core.ui.GlassAlertDialog
+import de.clio.core.ui.GlassListItem
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.core.strings.R as StringsR
 
@@ -123,7 +123,7 @@ internal fun ThemeModeDialog(
     )
   }
 
-  AlertDialog(
+  GlassAlertDialog(
     onDismissRequest = onDismiss,
     text = {
       Column(
@@ -617,7 +617,7 @@ internal fun PlaybackBackgroundStyleDialog(
   var temporarySelection by remember(selectedStyle) {
     mutableStateOf(selectedStyle)
   }
-  AlertDialog(
+  GlassAlertDialog(
     onDismissRequest = onDismiss,
     title = {
       Text(stringResource(StringsR.string.settings_playback_background_style_title))
@@ -655,11 +655,10 @@ internal fun SelectionRow(
   leadingIcon: ImageVector? = null,
   onClick: () -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier
-      .clickable {
-        onClick()
-      }
+  GlassListItem(
+    onClick = {
+      onClick()
+    }
       .fillMaxWidth(),
     leadingContent = if (leadingIcon != null) {
       {

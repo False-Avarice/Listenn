@@ -10,15 +10,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
@@ -32,7 +29,10 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import de.clio.core.common.rootGraphAs
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassActionButton
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.onboarding.R
 import de.clio.core.strings.R as StringsR
@@ -62,10 +62,10 @@ fun OnboardingExplanation(
   onPrivacyPolicyClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         title = { },
         navigationIcon = {
           IconButton(onClick = onClose) {
@@ -94,7 +94,7 @@ fun OnboardingExplanation(
             Text(stringResource(StringsR.string.onboarding_analytics_consent_action_disable))
           }
 
-          ExtendedFloatingActionButton(
+          GlassActionButton(
             modifier = Modifier.fillMaxWidth(),
             onClick = onContinueWithAnalytics,
           ) {
@@ -112,7 +112,7 @@ fun OnboardingExplanation(
           )
         }
       } else {
-        ExtendedFloatingActionButton(onClick = onContinueWithoutAnalytics) {
+        GlassActionButton(onClick = onContinueWithoutAnalytics) {
           Text(stringResource(StringsR.string.onboarding_action_next))
         }
       }
@@ -188,7 +188,7 @@ private fun OnboardingExplanationPreview(
   @PreviewParameter(OnboardingExplanationPreviewParameterProvider::class)
   viewState: OnboardingExplanationViewState,
 ) {
-  ClioTheme {
+  ListennTheme {
     OnboardingExplanation(
       viewState = viewState,
       onClose = {},

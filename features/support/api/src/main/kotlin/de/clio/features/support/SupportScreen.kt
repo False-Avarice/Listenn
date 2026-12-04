@@ -34,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.navigation.BottomSheetNav
 import de.clio.navigation.Destination
@@ -49,7 +49,7 @@ import de.clio.core.ui.R as UiR
 @Composable
 @Preview
 private fun SupportPreview() {
-  ClioTheme {
+  ListennTheme {
     Support(
       viewState = SupportViewState.preview(),
       listener = SupportListener.noop(),

@@ -47,6 +47,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.navigation3.runtime.get
@@ -75,11 +76,14 @@ private const val DurationLong2 = 500
 private val EmphasizedEasing = PathEasing(pathForAnimation)
 private val EmphasizedAccelerateEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
-val CrossfadeEnterTransition: EnterTransition = fadeIn(
-  animationSpec = tween(durationMillis = 200, easing = LinearOutSlowInEasing),
+val PageEnterTransition: EnterTransition = fadeIn(
+  animationSpec = tween(durationMillis = 210, easing = LinearOutSlowInEasing),
+) + slideInVertically(
+  animationSpec = tween(durationMillis = 230, easing = FastOutSlowInEasing),
+  initialOffsetY = { it / 55 },
 )
 
-val CrossfadeExitTransition: ExitTransition = fadeOut(
+val PageExitTransition: ExitTransition = fadeOut(
   animationSpec = tween(durationMillis = 150, easing = FastOutLinearInEasing),
 )
 

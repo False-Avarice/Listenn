@@ -10,12 +10,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
@@ -25,6 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
+import de.clio.core.ui.GlassListItem
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.settings.views.AutoRewindAmountDialog
 import de.clio.features.settings.views.AutoRewindRow
@@ -44,10 +44,10 @@ internal fun PlayerControlsSettings(
   viewModel: PlayerControlsSettingsViewModel,
 ) {
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-  Scaffold(
+  GlassScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         scrollBehavior = scrollBehavior,
         title = {
           Text(stringResource(StringsR.string.settings_player_controls_title))
@@ -69,8 +69,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleLock() },
+        GlassListItem(
+          onClick = { viewModel.toggleLock() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Lock,
@@ -92,8 +92,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleEqualizer() },
+        GlassListItem(
+          onClick = { viewModel.toggleEqualizer() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Tune,
@@ -115,8 +115,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleSleepTimer() },
+        GlassListItem(
+          onClick = { viewModel.toggleSleepTimer() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Bedtime,
@@ -138,8 +138,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleBookmark() },
+        GlassListItem(
+          onClick = { viewModel.toggleBookmark() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.CollectionsBookmark,
@@ -161,8 +161,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleSpeed() },
+        GlassListItem(
+          onClick = { viewModel.toggleSpeed() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.Speed,
@@ -184,8 +184,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleQueue() },
+        GlassListItem(
+          onClick = { viewModel.toggleQueue() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.QueueMusic,
@@ -207,8 +207,8 @@ internal fun PlayerControlsSettings(
       }
 
       item {
-        ListItem(
-          modifier = Modifier.clickable { viewModel.toggleChapterBar() },
+        GlassListItem(
+          onClick = { viewModel.toggleChapterBar() },
           leadingContent = {
             Icon(
               imageVector = ClioIcons.LibraryBooks,

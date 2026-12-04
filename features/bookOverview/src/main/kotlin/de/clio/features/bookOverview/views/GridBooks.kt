@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,6 +62,7 @@ import coil.compose.AsyncImage
 import de.clio.core.data.BookId
 import de.clio.core.data.BookSortOrder
 import de.clio.core.ui.CoverAspectRatioCache
+import de.clio.core.ui.glassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.core.ui.sharedCoverElementModifier
 import de.clio.features.bookOverview.bottomSheet.BottomSheetItem
@@ -256,15 +256,11 @@ internal fun GridBook(
   Column(
     modifier = modifier
       .fillMaxWidth()
-      .clip(cardShape)
-      .then(
-        if (isSelected) {
-          Modifier
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), cardShape)
-            .border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), cardShape)
-        } else {
-          Modifier
-        },
+      .glassSurface(
+        shape = cardShape,
+        tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        opacity = 0.42f,
+        selected = isSelected,
       )
       .combinedClickable(
         onClick = {
@@ -272,7 +268,7 @@ internal fun GridBook(
         },
         onLongClick = { onBookLongClick(book.id) },
       )
-      .padding(5.dp),
+      .padding(8.dp),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth(),

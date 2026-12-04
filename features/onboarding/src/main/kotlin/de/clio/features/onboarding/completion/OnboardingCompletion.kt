@@ -6,13 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
@@ -25,7 +22,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassActionButton
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.onboarding.R
 import de.clio.navigation.Destination
@@ -71,10 +71,10 @@ private fun OnboardingCompletion(
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         title = { },
         navigationIcon = {
           IconButton(onClick = onBack) {
@@ -87,7 +87,7 @@ private fun OnboardingCompletion(
       )
     },
     floatingActionButton = {
-      ExtendedFloatingActionButton(onClick = onNext) {
+      GlassActionButton(onClick = onNext) {
         Text(text = stringResource(StringsR.string.onboarding_completion_action_start_listening))
       }
     },
@@ -134,7 +134,7 @@ private fun shouldShowImage(): Boolean {
 @Composable
 @Preview
 private fun OnboardingCompletionPreview() {
-  ClioTheme {
+  ListennTheme {
     OnboardingCompletion({}, {})
   }
 }

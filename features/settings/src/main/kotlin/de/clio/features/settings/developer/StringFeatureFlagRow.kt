@@ -3,7 +3,6 @@
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -12,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import de.clio.core.ui.GlassListItem
 
 @Composable
 internal fun StringFeatureFlagRow(
@@ -20,8 +20,8 @@ internal fun StringFeatureFlagRow(
   setOverride: (String) -> Unit,
 ) {
   var showDialog by remember { mutableStateOf(false) }
-  ListItem(
-    modifier = Modifier.clickable {
+  GlassListItem(
+    onClick = {
       showDialog = true
     },
     supportingContent = {

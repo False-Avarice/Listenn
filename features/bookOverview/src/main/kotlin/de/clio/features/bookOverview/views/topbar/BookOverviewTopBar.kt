@@ -1,11 +1,9 @@
 package de.clio.features.bookOverview.views.topbar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,7 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.ListennTheme
 import de.clio.features.bookOverview.overview.BookOverviewLayoutMode
 import de.clio.features.bookOverview.overview.BookOverviewViewState
 import kotlinx.coroutines.delay
@@ -33,7 +31,6 @@ internal fun BookOverviewTopBar(
   Column(
     modifier = modifier
       .fillMaxWidth()
-      .background(MaterialTheme.colorScheme.background)
       .padding(bottom = 8.dp),
   ) {
     BookOverviewSearchBar(
@@ -46,7 +43,7 @@ internal fun BookOverviewTopBar(
       showGridColumnsIcon = viewState.layoutMode == BookOverviewLayoutMode.Grid,
       gridColumnCount = viewState.gridColumnCount,
       onGridColumnCountChange = onGridColumnCountChange,
-      horizontalPadding = 8.dp,
+      horizontalPadding = 12.dp,
     )
     var showLoading by remember { mutableStateOf(false) }
     LaunchedEffect(viewState.isLoading) {
@@ -68,7 +65,7 @@ internal fun BookOverviewTopBar(
 @Composable
 @Preview
 private fun BookOverviewTopBarPreview() {
-  ClioTheme {
+  ListennTheme {
     BookOverviewTopBar(
       viewState = BookOverviewViewState(
         books = emptyMap(),

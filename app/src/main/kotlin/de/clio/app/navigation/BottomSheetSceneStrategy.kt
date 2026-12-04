@@ -1,6 +1,5 @@
 ﻿package de.clio.app.navigation
 
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue.Expanded
 import androidx.compose.material3.SheetValue.Hidden
@@ -15,6 +14,7 @@ import androidx.navigation3.scene.OverlayScene
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
+import de.clio.core.ui.GlassBottomSheet
 import de.clio.navigation.BottomSheetNav
 
 class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
@@ -53,7 +53,7 @@ private data class BottomSheetScene<T : Any>(
       initialValue = Hidden,
       enabledValues = setOf(Hidden, Expanded),
     )
-    ModalBottomSheet(
+    GlassBottomSheet(
       onDismissRequest = onBack,
       properties = modalBottomSheetProperties,
       sheetState = sheetState,

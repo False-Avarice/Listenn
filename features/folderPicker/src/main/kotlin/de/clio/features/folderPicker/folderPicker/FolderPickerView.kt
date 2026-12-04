@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MediumTopAppBar
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -36,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
 import de.clio.core.data.folders.FolderType
+import de.clio.core.ui.GlassActionButton
+import de.clio.core.ui.GlassListItem
+import de.clio.core.ui.GlassScaffold
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.folderPicker.FolderTypeIcon
 import de.clio.navigation.Destination
@@ -129,7 +129,7 @@ private fun FolderOverviewView(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-  Scaffold(
+  GlassScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     snackbarHost = { SnackbarHost(snackbar) },
     topBar = {
@@ -151,7 +151,7 @@ private fun FolderOverviewView(
     floatingActionButton = {
       if (viewState.showActions) {
         val text = stringResource(id = StringsR.string.common_action_add)
-        ExtendedFloatingActionButton(
+        GlassActionButton(
           text = {
             Text(text)
           },
@@ -171,7 +171,7 @@ private fun FolderOverviewView(
     LazyColumn(contentPadding = contentPadding) {
       item { Spacer(modifier = Modifier.size(16.dp)) }
       items(viewState.items) { item ->
-        ListItem(
+        GlassListItem(
           leadingContent = {
             FolderTypeIcon(folderType = item.folderType)
           },

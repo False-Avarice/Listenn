@@ -1,7 +1,6 @@
 package de.clio.features.settings.views
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import de.clio.core.data.EndOfBookBehavior
+import de.clio.core.ui.GlassAlertDialog
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.core.strings.R as StringsR
 
@@ -36,7 +36,7 @@ internal fun EndOfBookBehaviorDialog(
   var temporarySelection by remember(selectedBehavior) {
     mutableStateOf(selectedBehavior)
   }
-  AlertDialog(
+  GlassAlertDialog(
     onDismissRequest = onDismiss,
     title = {
       Text(stringResource(StringsR.string.settings_playback_end_of_book_behavior_title))

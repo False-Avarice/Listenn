@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.clio.core.strings.R
+import de.clio.core.ui.GlassSearchBar
 import de.clio.core.ui.icons.ClioIcons
 
 @Suppress("DEPRECATION")
@@ -20,7 +20,7 @@ internal fun CoverSearchBar(
   onQueryChange: (String) -> Unit,
   viewState: SelectCoverFromInternetViewModel.ViewState,
 ) {
-  SearchBar(
+  GlassSearchBar(
     inputField = {
       SearchBarDefaults.InputField(
         query = viewState.query,
@@ -53,15 +53,8 @@ internal fun CoverSearchBar(
         interactionSource = null,
       )
     },
-    expanded = false,
-    onExpandedChange = {},
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp),
-    shape = SearchBarDefaults.inputFieldShape,
-    tonalElevation = SearchBarDefaults.TonalElevation,
-    shadowElevation = SearchBarDefaults.ShadowElevation,
-    windowInsets = SearchBarDefaults.windowInsets,
-    content = { },
   )
 }

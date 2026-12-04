@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.clio.core.strings.R
+import de.clio.core.ui.GlassSearchBar
 import de.clio.core.ui.icons.ClioIcons
 
 @Suppress("DEPRECATION")
@@ -33,7 +33,7 @@ internal fun ColumnScope.BookOverviewSearchBar(
   onGridColumnCountChange: (Int) -> Unit = {},
   horizontalPadding: Dp = 16.dp,
 ) {
-  SearchBar(
+  GlassSearchBar(
     inputField = {
       SearchBarDefaults.InputField(
         query = query,
@@ -74,11 +74,8 @@ internal fun ColumnScope.BookOverviewSearchBar(
         },
       )
     },
-    expanded = false,
-    onExpandedChange = {},
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = horizontalPadding),
-    content = {},
   )
 }

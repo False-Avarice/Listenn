@@ -24,7 +24,7 @@ internal fun AppBarTitle(
     overflow = TextOverflow.Ellipsis,
     color = color,
     textAlign = textAlign,
-    style = MaterialTheme.typography.titleLarge.copy(
+    style = (if (maxLines == 1) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall).copy(
       fontWeight = FontWeight.Bold,
     ),
   )

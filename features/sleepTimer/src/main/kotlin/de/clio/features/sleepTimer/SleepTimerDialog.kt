@@ -10,11 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue.Expanded
 import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.Text
@@ -28,12 +27,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.clio.core.ui.GlassBottomSheet
+import de.clio.core.ui.GlassListItem
 import de.clio.core.ui.icons.ClioIcons
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -49,7 +49,7 @@ fun SleepTimerDialog(
   onAcceptSleepAtEndOfChapter: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  ModalBottomSheet(
+  GlassBottomSheet(
     modifier = modifier,
     onDismissRequest = onDismiss,
     sheetState = rememberBottomSheetState(
@@ -57,7 +57,7 @@ fun SleepTimerDialog(
       enabledValues = setOf(Hidden, Expanded),
     ),
   ) {
-    Column {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
       Text(
         modifier = Modifier
           .padding(horizontal = 16.dp)
@@ -68,20 +68,18 @@ fun SleepTimerDialog(
       )
       Spacer(modifier = Modifier.size(16.dp))
       listOf(5, 15, 30, 60).forEach { time ->
-        ListItem(
-          modifier = Modifier.clickable {
+        GlassListItem(
+          onClick = {
             onAcceptSleepTime(time)
           },
-          colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         ) {
           Text(text = minutes(minutes = time))
         }
       }
-      ListItem(
-        modifier = Modifier.clickable {
+      GlassListItem(
+        onClick = {
           onAcceptSleepTime(viewState.customSleepTime)
         },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         trailingContent = {
           Row {
             ContinuousPressIcon(
@@ -99,9 +97,8 @@ fun SleepTimerDialog(
       ) {
         Text(text = minutes(minutes = viewState.customSleepTime))
       }
-      ListItem(
-        modifier = Modifier.clickable(onClick = onAcceptSleepAtEndOfChapter),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+      GlassListItem(
+        onClick = onAcceptSleepAtEndOfChapter,
       ) {
         Text(text = stringResource(id = StringsR.string.sleep_timer_end_of_chapter))
       }

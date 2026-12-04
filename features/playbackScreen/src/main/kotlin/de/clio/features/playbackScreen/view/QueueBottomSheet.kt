@@ -28,7 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,6 +57,7 @@ import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import de.clio.core.data.Book
 import de.clio.core.data.BookId
+import de.clio.core.ui.GlassBottomSheet
 import de.clio.core.ui.formatTime
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.playbackScreen.BookPlayDialogViewState
@@ -93,10 +93,9 @@ internal fun QueueBottomSheet(
   val listState = rememberLazyListState()
   val scope = rememberCoroutineScope()
 
-  ModalBottomSheet(
+  GlassBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = sheetState,
-    containerColor = MaterialTheme.colorScheme.surfaceContainer,
   ) {
     BackHandler(enabled = selectedBookIds.isNotEmpty()) {
       selectedBookIds = emptySet()

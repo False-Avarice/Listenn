@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.clio.core.ui.GlassScaffold
 import de.clio.features.folderPicker.R
 import de.clio.features.folderPicker.folderPicker.FileTypeSelection
 import de.clio.navigation.Origin
@@ -36,7 +36,7 @@ internal fun SelectFolder(
   modifier: Modifier = Modifier,
 ) {
   var pickerUnavailable by remember { mutableStateOf(false) }
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
     topBar = {
       SelectFolderAppBar(onBack)

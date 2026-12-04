@@ -3,12 +3,12 @@
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import de.clio.core.ui.GlassListItem
 
 @Composable
 internal fun BooleanFeatureFlagRow(
@@ -16,8 +16,8 @@ internal fun BooleanFeatureFlagRow(
   clearOverride: () -> Unit,
   setOverride: (Boolean) -> Unit,
 ) {
-  ListItem(
-    modifier = Modifier.clickable {
+  GlassListItem(
+    onClick = {
       setOverride(!viewState.value)
     },
     supportingContent = {

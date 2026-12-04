@@ -1,6 +1,5 @@
-﻿package de.clio.features.playbackScreen.view
+package de.clio.features.playbackScreen.view
 
-import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -14,167 +13,92 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.palette.graphics.Palette
-import coil.compose.AsyncImage
+import coil.imageLoader
 import coil.request.ImageRequest
 import de.clio.core.data.PlaybackBackgroundStyle
+import de.clio.core.ui.FrostedArtwork
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val PlayerBackdrop = Color(0xFF0B101C)
 
 @Composable
 internal fun PlaybackBackground(
   cover: String?,
   style: PlaybackBackgroundStyle,
 ) {
-  val context = LocalContext.current
-  var dominantColors by remember { mutableStateOf<List<Color>>(emptyList()) }
-
-  // Extract colors if needed for DynamicGradient or AmbientColors
-  if (style == PlaybackBackgroundStyle.DynamicGradient || style == PlaybackBackgroundStyle.AmbientColors) {
-    LaunchedEffect(cover) {
-      if (cover == null) {
-        dominantColors = emptyList()
-        return@LaunchedEffect
-      }
-      val loader = coil.ImageLoader(context)
-      val request = ImageRequest.Builder(context)
-        .data(cover)
-        .allowHardware(false) // Required for Palette
-        .build()
-      val result = loader.execute(request)
-      val bitmap = result.drawable?.toBitmap()
-      if (bitmap != null) {
-        val palette = Palette.from(bitmap).generate()
-        val swatches = listOfNotNull(
-          palette.vibrantSwatch,
-          palette.darkVibrantSwatch,
-          palette.mutedSwatch,
-          palette.darkMutedSwatch,
-        ).sortedByDescending { it.population }
-
-        dominantColors = swatches.map { Color(it.rgb) }
-      }
-    }
+  val base = when (style) {
+    PlaybackBackgroundStyle.Solid -> MaterialTheme.colorScheme.background
+    PlaybackBackgroundStyle.AmoledBlack -> Color.Black
+    else -> PlayerBackdrop
   }
 
-  Box(modifier = Modifier.fillMaxSize()) {
+  Box(modifier = Modifier.fillMaxSize().background(base)) {
     when (style) {
-      PlaybackBackgroundStyle.Solid -> {
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
-        )
-      }
-      PlaybackBackgroundStyle.AmoledBlack -> {
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black),
-        )
-      }
       PlaybackBackgroundStyle.BlurredCover, PlaybackBackgroundStyle.DimmedCover, PlaybackBackgroundStyle.Glassmorphism -> {
-        val blurRadius = when (style) {
-          PlaybackBackgroundStyle.BlurredCover -> 60.dp
-          PlaybackBackgroundStyle.Glassmorphism -> 40.dp
-          PlaybackBackgroundStyle.DimmedCover -> 0.dp
-        }
-        val dimAlpha = when (style) {
-          PlaybackBackgroundStyle.DimmedCover -> 0.7f
-          PlaybackBackgroundStyle.BlurredCover -> 0.5f
-          PlaybackBackgroundStyle.Glassmorphism -> 0.3f
-        }
-
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF121212)),
-        ) {
-          if (cover != null) {
-            val imageModel = remember(cover, style) {
-              if (style == PlaybackBackgroundStyle.DimmedCover) {
-                cover
-              } else {
-                coil.request.ImageRequest.Builder(context)
-                  .data(cover)
-                  .size(240, 240)
-                  .crossfade(false)
-                  .build()
-              }
-            }
-            AsyncImage(
-              model = imageModel,
-              contentDescription = null,
-              contentScale = ContentScale.Crop,
-              modifier = Modifier
-                .fillMaxSize()
-                .blur(blurRadius)
-                .drawWithContent {
-                  drawContent()
-                  drawRect(Color.Black.copy(alpha = dimAlpha))
-                },
-            )
+        if (cover != null) {
+          val radius = when (style) {
+            PlaybackBackgroundStyle.DimmedCover -> 0.dp
+            PlaybackBackgroundStyle.Glassmorphism -> 46.dp
+            else -> 64.dp
           }
+          val tint = when (style) {
+            PlaybackBackgroundStyle.DimmedCover -> 0.80f
+            PlaybackBackgroundStyle.Glassmorphism -> 0.55f
+            else -> 0.65f
+          }
+
+          FrostedArtwork(cover = cover, modifier = Modifier.matchParentSize(), radius = radius)
+          Box(
+            modifier = Modifier.matchParentSize().background(
+              Brush.verticalGradient(
+                0f to PlayerBackdrop.copy(alpha = maxOf(0.78f, tint)),
+                0.42f to PlayerBackdrop.copy(alpha = tint),
+                1f to PlayerBackdrop.copy(alpha = maxOf(0.86f, tint)),
+              ),
+            ),
+          )
         }
       }
-      PlaybackBackgroundStyle.DynamicGradient -> {
-        val defaultDarkSurface = Color(0xFF1E1E1E)
-        val defaultDarkVariant = Color(0xFF121212)
-        val color1 by animateColorAsState(
-          targetValue = dominantColors.getOrElse(0) { defaultDarkSurface },
-          animationSpec = tween(500),
-        )
-        val color2 by animateColorAsState(
-          targetValue = dominantColors.getOrElse(1) { defaultDarkVariant },
-          animationSpec = tween(500),
-        )
-
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(
-              Brush.verticalGradient(
-                colors = listOf(color1, color2),
-              ),
-            )
-            .drawWithContent {
-              drawContent()
-              drawRect(Color.Black.copy(alpha = 0.3f))
-            },
-        )
+      PlaybackBackgroundStyle.DynamicGradient, PlaybackBackgroundStyle.AmbientColors -> {
+        PaletteBackdrop(cover, radial = style == PlaybackBackgroundStyle.AmbientColors)
       }
-      PlaybackBackgroundStyle.AmbientColors -> {
-        val defaultDark1 = Color(0xFF1E1E1E)
-        val defaultDark2 = Color(0xFF161616)
-        val defaultDark3 = Color(0xFF101010)
-        val color1 by animateColorAsState(dominantColors.getOrElse(0) { defaultDark1 }, tween(500))
-        val color2 by animateColorAsState(dominantColors.getOrElse(1) { defaultDark2 }, tween(500))
-        val color3 by animateColorAsState(dominantColors.getOrElse(2) { defaultDark3 }, tween(500))
-
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(
-              Brush.linearGradient(
-                0.0f to color1,
-                0.5f to color2,
-                1.0f to color3,
-              ),
-            )
-            .blur(100.dp)
-            .drawWithContent {
-              drawContent()
-              drawRect(Color.Black.copy(alpha = 0.4f))
-            },
-        )
-      }
+      PlaybackBackgroundStyle.Solid, PlaybackBackgroundStyle.AmoledBlack -> Unit
     }
   }
+}
+
+@Composable
+private fun PaletteBackdrop(
+  cover: String?,
+  radial: Boolean,
+) {
+  val context = LocalContext.current
+  var colors by remember(cover) { mutableStateOf(emptyList<Color>()) }
+  LaunchedEffect(cover) {
+    if (cover == null) return@LaunchedEffect
+    val request = ImageRequest.Builder(context).data(cover).size(96, 96).allowHardware(false).build()
+    val drawable = context.imageLoader.execute(request).drawable ?: return@LaunchedEffect
+    colors = withContext(Dispatchers.Default) {
+      val palette = Palette.from(drawable.toBitmap()).generate()
+      listOfNotNull(palette.vibrantSwatch, palette.mutedSwatch, palette.darkVibrantSwatch)
+        .sortedByDescending { it.population }
+        .map { PlayerBackdrop.copy(alpha = 0.72f).compositeOver(Color(it.rgb)) }
+    }
+  }
+  val start by animateColorAsState(colors.getOrElse(0) { PlayerBackdrop }, tween(450), label = "Artwork highlight")
+  val end by animateColorAsState(colors.getOrElse(1) { PlayerBackdrop }, tween(450), label = "Artwork shadow")
+  val gradient = if (radial) {
+    Brush.radialGradient(listOf(start, end, PlayerBackdrop))
+  } else {
+    Brush.verticalGradient(listOf(start, end, PlayerBackdrop))
+  }
+  Box(modifier = Modifier.fillMaxSize().background(gradient))
 }

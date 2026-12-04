@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,7 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassListItem
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.settings.SettingsListener
 import de.clio.features.settings.SettingsViewState
@@ -26,8 +26,8 @@ internal fun AutoSleepTimerCard(
   listener: SettingsListener,
 ) {
   val localTimeFormatter = rememberLocalTimeFormatter()
-  ListItem(
-    modifier = Modifier.clickable { listener.setAutoSleepTimer(!viewState.enabled) },
+  GlassListItem(
+    onClick = { listener.setAutoSleepTimer(!viewState.enabled) },
     leadingContent = {
       Icon(
         imageVector = ClioIcons.Bedtime,
@@ -76,7 +76,7 @@ internal fun AutoSleepTimerCard(
 @Composable
 @Preview
 private fun AutoSleepTimerCardPreview() {
-  ClioTheme {
+  ListennTheme {
     AutoSleepTimerCard(SettingsViewState.AutoSleepTimerViewState.preview(), SettingsListener.noop())
   }
 }

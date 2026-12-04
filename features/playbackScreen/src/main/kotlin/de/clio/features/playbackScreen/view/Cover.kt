@@ -6,10 +6,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import de.clio.core.data.BookId
 import de.clio.core.ui.sharedCoverElementModifier
@@ -26,8 +28,9 @@ internal fun Cover(
   AsyncImage(
     modifier = Modifier
       .fillMaxSize()
-      .clip(MaterialTheme.shapes.medium)
       .sharedCoverElementModifier(bookId)
+      .shadow(14.dp, MaterialTheme.shapes.large)
+      .clip(MaterialTheme.shapes.large)
       .pointerInput(Unit) {
         detectTapGestures(
           onDoubleTap = {

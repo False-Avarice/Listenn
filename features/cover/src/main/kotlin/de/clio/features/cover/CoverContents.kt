@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -82,7 +83,9 @@ private fun ItemsContent(
   val items = viewState.items
   LazyVerticalStaggeredGrid(
     columns = StaggeredGridCells.Adaptive(minSize = 150.dp),
-    contentPadding = PaddingValues(top = 96.dp),
+    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 96.dp, bottom = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalItemSpacing = 8.dp,
     content = {
       items(
         count = items.itemCount,
@@ -104,6 +107,7 @@ private fun CoverImage(
 ) {
   AsyncImage(
     modifier = Modifier
+      .clip(MaterialTheme.shapes.medium)
       .clickable {
         onCoverClick(item)
       }

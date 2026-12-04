@@ -1,12 +1,12 @@
 ﻿package de.clio.features.playbackScreen
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import de.clio.core.playback.misc.Decibel
+import de.clio.core.ui.GlassAlertDialog
 import de.clio.core.strings.R as StringsR
 
 @Composable
@@ -14,7 +14,7 @@ internal fun VolumeGainDialog(
   dialogState: BookPlayDialogViewState.VolumeGainDialog,
   viewModel: BookPlayViewModel,
 ) {
-  AlertDialog(
+  GlassAlertDialog(
     onDismissRequest = { viewModel.dismissDialog() },
     confirmButton = {},
     text = {

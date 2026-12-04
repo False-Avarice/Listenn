@@ -6,13 +6,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.clio.core.ui.GlassListItem
 
 @Composable
 internal fun BottomSheetContent(
@@ -21,9 +21,8 @@ internal fun BottomSheetContent(
 ) {
   Column {
     state.items.forEach { item ->
-      ListItem(
-        colors = ListItemDefaults.colors(containerColor = BottomSheetDefaults.ContainerColor),
-        modifier = Modifier.clickable {
+      GlassListItem(
+        onClick = {
           onItemClick(item)
         },
         leadingContent = {

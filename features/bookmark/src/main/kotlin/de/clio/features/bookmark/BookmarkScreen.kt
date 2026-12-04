@@ -11,20 +11,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +39,10 @@ import androidx.navigation3.runtime.NavEntry
 import de.clio.core.common.rootGraphAs
 import de.clio.core.data.BookId
 import de.clio.core.data.Bookmark
+import de.clio.core.ui.GlassButton
+import de.clio.core.ui.GlassDropdownMenu
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.bookmark.dialogs.AddBookmarkDialog
 import de.clio.features.bookmark.dialogs.EditBookmarkDialog
@@ -111,13 +111,13 @@ internal fun BookmarkScreen(
 ) {
   val snackbarHostState = remember { SnackbarHostState() }
 
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
     snackbarHost = {
       SnackbarHost(hostState = snackbarHostState)
     },
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         title = { Text(text = stringResource(id = StringsR.string.bookmark_title)) },
         navigationIcon = {
           IconButton(onClick = onClose) {
@@ -130,10 +130,17 @@ internal fun BookmarkScreen(
       )
     },
     floatingActionButton = {
-      FloatingActionButton(
+      GlassButton(
         onClick = onAdd,
+        modifier = Modifier.size(54.dp),
+        tint = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        opacity = 0.96f,
+        elevation = 5.dp,
         content = {
-          Icon(imageVector = ClioIcons.Add, contentDescription = stringResource(id = StringsR.string.common_action_add))
+          Box(contentAlignment = Alignment.Center) {
+            Icon(imageVector = ClioIcons.Add, contentDescription = stringResource(id = StringsR.string.common_action_add))
+          }
         },
       )
     },
@@ -241,7 +248,7 @@ internal fun BookmarkItem(
                 )
               },
             )
-            DropdownMenu(
+            GlassDropdownMenu(
               expanded = expanded,
               onDismissRequest = { expanded = false },
             ) {

@@ -15,15 +15,12 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -42,7 +39,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.clio.core.common.rootGraphAs
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassActionButton
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
+import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.onboarding.R
 import de.clio.core.strings.R as StringsR
@@ -91,10 +91,10 @@ internal fun OnboardingBatteryOptimization(
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         title = { },
         navigationIcon = {
           IconButton(onClick = onBack) {
@@ -115,7 +115,7 @@ internal fun OnboardingBatteryOptimization(
         contentAlignment = if (isIgnoringBatteryOptimizations) Alignment.CenterEnd else Alignment.Center,
       ) {
         if (isIgnoringBatteryOptimizations) {
-          ExtendedFloatingActionButton(onClick = onNext) {
+          GlassActionButton(onClick = onNext) {
             Text(text = stringResource(StringsR.string.onboarding_action_next))
           }
         } else {
@@ -123,7 +123,7 @@ internal fun OnboardingBatteryOptimization(
             modifier = Modifier.sizeIn(maxWidth = 360.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            ExtendedFloatingActionButton(
+            GlassActionButton(
               modifier = Modifier.fillMaxWidth(),
               onClick = onRequestPermission,
             ) {
@@ -244,7 +244,7 @@ private fun shouldShowImage(): Boolean {
 @Composable
 @Preview
 private fun OnboardingBatteryOptimizationPreview() {
-  ClioTheme {
+  ListennTheme {
     OnboardingBatteryOptimization(
       isIgnoringBatteryOptimizations = false,
       onlineCoverEnabled = false,

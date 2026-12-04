@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.EqualizerPreset
 import de.clio.core.data.EqualizerSetting
+import de.clio.core.ui.GlassAlertDialog
 import kotlin.math.roundToInt
 import de.clio.core.strings.R as StringsR
 
@@ -33,7 +33,7 @@ internal fun EqualizerDialog(
   dialogState: BookPlayDialogViewState.EqualizerDialog,
   viewModel: BookPlayViewModel,
 ) {
-  AlertDialog(
+  GlassAlertDialog(
     onDismissRequest = { viewModel.dismissDialog() },
     title = {
       Text(stringResource(id = StringsR.string.playback_equalizer_title))

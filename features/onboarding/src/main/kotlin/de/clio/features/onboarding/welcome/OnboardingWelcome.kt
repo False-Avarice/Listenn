@@ -1,20 +1,21 @@
-﻿package de.clio.features.onboarding.welcome
+package de.clio.features.onboarding.welcome
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
@@ -26,10 +27,14 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.clio.core.common.rootGraphAs
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.GlassActionButton
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.ListennTheme
+import de.clio.core.ui.glassSurface
 import de.clio.core.strings.R as StringsR
 import de.clio.core.ui.R as UiR
 
@@ -47,66 +52,73 @@ private fun OnboardingWelcome(
   onNext: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Scaffold(
+  GlassScaffold(
     modifier = modifier,
-    floatingActionButton = {
-      ExtendedFloatingActionButton(onClick = onNext) {
-        Text(text = stringResource(StringsR.string.onboarding_action_next))
+    bottomBar = {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .navigationBarsPadding()
+          .padding(horizontal = 24.dp, vertical = 20.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        GlassActionButton(onClick = onNext, modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth()) {
+          Text(text = stringResource(StringsR.string.onboarding_action_next))
+        }
       }
     },
-    topBar = {
-      TopAppBar(title = { })
-    },
-    content = { contentPadding ->
-      Column(Modifier.padding(contentPadding)) {
-        if (shouldShowImage()) {
-          Image(
+  ) { contentPadding ->
+    Box(
+      modifier = Modifier.fillMaxSize().padding(contentPadding),
+      contentAlignment = Alignment.Center,
+    ) {
+      Column(
+        modifier = Modifier
+          .widthIn(max = 520.dp)
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 28.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        val minHeightForLogo = with(LocalDensity.current) { 440.dp.toPx() }
+        if (LocalWindowInfo.current.containerSize.height > minHeightForLogo) {
+          Box(
             modifier = Modifier
-              .weight(1F)
-              .padding(top = 32.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
-              .heightIn(max = 400.dp)
-              .aspectRatio(1F)
-              .fillMaxSize()
-              .align(Alignment.CenterHorizontally)
-              .clip(CircleShape)
-              .background(colorResource(UiR.color.listenn_icon_background))
-              .scale(1.5F),
-            painter = painterResource(UiR.drawable.ic_launcher_foreground),
-            contentDescription = null,
-          )
+              .size(150.dp)
+              .glassSurface(shape = CircleShape, elevation = 8.dp),
+            contentAlignment = Alignment.Center,
+          ) {
+            Image(
+              modifier = Modifier
+                .size(118.dp)
+                .clip(CircleShape)
+                .background(colorResource(UiR.color.listenn_icon_background))
+                .scale(1.45f),
+              painter = painterResource(UiR.drawable.ic_launcher_foreground),
+              contentDescription = null,
+            )
+          }
         }
-        Column(Modifier.weight(2F)) {
-          Spacer(modifier = Modifier.size(16.dp))
-          Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_welcome_title),
-            style = MaterialTheme.typography.displayMedium,
-          )
-          Spacer(modifier = Modifier.size(4.dp))
-          Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(id = StringsR.string.onboarding_welcome_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-          )
-        }
+        Text(
+          text = stringResource(StringsR.string.onboarding_welcome_title),
+          style = MaterialTheme.typography.displayMedium,
+          textAlign = TextAlign.Center,
+        )
+        Text(
+          text = stringResource(StringsR.string.onboarding_welcome_subtitle),
+          style = MaterialTheme.typography.bodyLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
       }
-    },
-  )
-}
-
-@Composable
-private fun shouldShowImage(): Boolean {
-  val localWindowInfo = LocalWindowInfo.current
-  val thresholdPx = with(LocalDensity.current) { 440.dp.toPx() }
-  return localWindowInfo.containerSize.height > thresholdPx
+    }
+  }
 }
 
 @Composable
 @Preview
 private fun OnboardingWelcomePreview() {
-  ClioTheme {
-    OnboardingWelcome(
-      onNext = {},
-    )
+  ListennTheme {
+    OnboardingWelcome(onNext = {})
   }
 }

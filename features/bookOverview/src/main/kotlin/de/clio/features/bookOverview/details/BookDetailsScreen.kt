@@ -16,10 +16,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,6 +25,8 @@ import androidx.compose.runtime.retain.RetainedEffect
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +35,9 @@ import coil.compose.AsyncImage
 import de.clio.core.common.rootGraphAs
 import de.clio.core.data.BookContent
 import de.clio.core.data.BookId
+import de.clio.core.ui.GlassScaffold
+import de.clio.core.ui.GlassTopBar
+import de.clio.core.ui.glassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.navigation.Destination
 import de.clio.navigation.NavEntryProvider
@@ -68,9 +71,9 @@ internal fun BookDetailsScreen(bookId: BookId) {
   }
   val state by viewModel.state.collectAsState()
 
-  Scaffold(
+  GlassScaffold(
     topBar = {
-      TopAppBar(
+      GlassTopBar(
         title = { Text(stringResource(StringsR.string.book_details_title)) },
         navigationIcon = {
           IconButton(onClick = viewModel::onBackClick) {
@@ -151,38 +154,68 @@ private fun BookDetailsContent(
         contentDescription = book.name,
         modifier = Modifier
           .size(180.dp)
-          .align(Alignment.CenterHorizontally),
+          .align(Alignment.CenterHorizontally)
+          .shadow(10.dp, MaterialTheme.shapes.large)
+          .clip(MaterialTheme.shapes.large),
       )
     }
 
-    Text(
-      text = book.name,
-      style = MaterialTheme.typography.headlineMedium,
-    )
-    book.byline()?.let { byline ->
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .glassSurface()
+        .padding(18.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
       Text(
-        text = byline,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        text = book.name,
+        style = MaterialTheme.typography.headlineMedium,
       )
-    }
-
-    Spacer(Modifier.height(8.dp))
-    Text(
-      text = stringResource(StringsR.string.book_details_synopsis),
-      style = MaterialTheme.typography.titleLarge,
-    )
-    val synopsis = book.synopsis
-    when {
-      synopsis != null -> {
+      book.byline()?.let { byline ->
         Text(
-          text = synopsis,
-          style = MaterialTheme.typography.bodyLarge,
+          text = byline,
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (isLoading) {
-          CircularProgressIndicator(Modifier.size(20.dp))
+      }
+
+      Spacer(Modifier.height(8.dp))
+      Text(
+        text = stringResource(StringsR.string.book_details_synopsis),
+        style = MaterialTheme.typography.titleLarge,
+      )
+      val synopsis = book.synopsis
+      when {
+        synopsis != null -> {
+          Text(
+            text = synopsis,
+            style = MaterialTheme.typography.bodyLarge,
+          )
+          if (isLoading) {
+            CircularProgressIndicator(Modifier.size(20.dp))
+          }
+          if (hasError) {
+            Text(
+              text = stringResource(StringsR.string.book_details_lookup_failed),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.error,
+            )
+            TextButton(onClick = onRetry) {
+              Text(stringResource(StringsR.string.common_error_generic_retry))
+            }
+          }
         }
-        if (hasError) {
+        isLoading -> {
+          CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+          Text(
+            text = stringResource(StringsR.string.book_details_loading),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+        hasError -> {
           Text(
             text = stringResource(StringsR.string.book_details_lookup_failed),
             style = MaterialTheme.typography.bodyMedium,
@@ -192,84 +225,64 @@ private fun BookDetailsContent(
             Text(stringResource(StringsR.string.common_error_generic_retry))
           }
         }
-      }
-      isLoading -> {
-        CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-        Text(
-          text = stringResource(StringsR.string.book_details_loading),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.fillMaxWidth(),
-        )
-      }
-      hasError -> {
-        Text(
-          text = stringResource(StringsR.string.book_details_lookup_failed),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.error,
-        )
-        TextButton(onClick = onRetry) {
-          Text(stringResource(StringsR.string.common_error_generic_retry))
-        }
-      }
-      else -> {
-        Text(
-          text = stringResource(StringsR.string.book_details_no_synopsis),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = onRetry) {
-          Text(stringResource(StringsR.string.book_details_retry_lookup))
-        }
-      }
-    }
-
-    if (book.series?.isNotBlank() == true || book.openLibrarySeriesKey != null) {
-      Spacer(Modifier.height(8.dp))
-      HorizontalDivider()
-      Text(
-        text = stringResource(StringsR.string.book_details_next_in_series),
-        style = MaterialTheme.typography.titleLarge,
-      )
-      val nextSeriesTitle = book.nextSeriesTitle
-      when {
-        nextSeriesTitle != null -> {
-          Text(
-            text = nextSeriesTitle,
-            style = MaterialTheme.typography.bodyLarge,
-          )
-        }
-        isLoading -> {
-          Text(
-            text = stringResource(StringsR.string.book_details_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        hasError -> {
-          Text(
-            text = stringResource(StringsR.string.book_details_lookup_failed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-          )
-        }
         else -> {
           Text(
-            text = stringResource(StringsR.string.book_details_no_next_title),
+            text = stringResource(StringsR.string.book_details_no_synopsis),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          TextButton(onClick = onRetry) {
+            Text(stringResource(StringsR.string.book_details_retry_lookup))
+          }
         }
       }
-    }
 
-    book.openLibraryWorkKey?.let { workKey ->
-      TextButton(
-        onClick = { onSourceClick(workKey) },
-        modifier = Modifier.align(Alignment.Start),
-      ) {
-        Text(stringResource(StringsR.string.book_details_open_library_source))
+      if (book.series?.isNotBlank() == true || book.openLibrarySeriesKey != null) {
+        Spacer(Modifier.height(8.dp))
+        HorizontalDivider()
+        Text(
+          text = stringResource(StringsR.string.book_details_next_in_series),
+          style = MaterialTheme.typography.titleLarge,
+        )
+        val nextSeriesTitle = book.nextSeriesTitle
+        when {
+          nextSeriesTitle != null -> {
+            Text(
+              text = nextSeriesTitle,
+              style = MaterialTheme.typography.bodyLarge,
+            )
+          }
+          isLoading -> {
+            Text(
+              text = stringResource(StringsR.string.book_details_loading),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          hasError -> {
+            Text(
+              text = stringResource(StringsR.string.book_details_lookup_failed),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
+          else -> {
+            Text(
+              text = stringResource(StringsR.string.book_details_no_next_title),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+
+      book.openLibraryWorkKey?.let { workKey ->
+        TextButton(
+          onClick = { onSourceClick(workKey) },
+          modifier = Modifier.align(Alignment.Start),
+        ) {
+          Text(stringResource(StringsR.string.book_details_open_library_source))
+        }
       }
     }
   }

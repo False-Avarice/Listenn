@@ -1,11 +1,10 @@
 package de.clio.features.playbackScreen.view
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +21,7 @@ import de.clio.core.data.BookId
 import de.clio.core.strings.R
 import de.clio.core.ui.CoverAspectRatioCache
 import de.clio.core.ui.formatTime
+import de.clio.core.ui.glassSurface
 import de.clio.features.playbackScreen.BookPlayViewState
 
 @Composable
@@ -74,11 +74,8 @@ internal fun CoverRow(
             modifier = Modifier
               .align(Alignment.TopEnd)
               .padding(top = 8.dp, end = 8.dp)
-              .background(
-                color = Color(0x7E000000),
-                shape = RoundedCornerShape(20.dp),
-              )
-              .padding(horizontal = 20.dp, vertical = 16.dp),
+              .glassSurface(shape = CircleShape, tint = Color.Black, opacity = 0.86f, lightForeground = true)
+              .padding(horizontal = 14.dp, vertical = 8.dp),
             text = when (sleepTimerState) {
               is BookPlayViewState.SleepTimerViewState.Enabled.WithDuration -> formatTime(
                 timeMs = sleepTimerState.leftDuration.inWholeMilliseconds,

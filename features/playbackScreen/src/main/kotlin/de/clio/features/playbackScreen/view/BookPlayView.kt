@@ -15,6 +15,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -22,7 +23,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.core.view.WindowCompat
 import de.clio.core.data.BookId
 import de.clio.core.data.PlaybackBackgroundStyle
-import de.clio.core.ui.ClioTheme
+import de.clio.core.ui.ListennTheme
 import de.clio.features.playbackScreen.BookPlayViewState
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -53,10 +54,8 @@ internal fun BookPlayView(
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val context = LocalContext.current
-  val backgroundColor = MaterialTheme.colorScheme.background
-  val isAppDark = remember(backgroundColor) {
-    (0.299f * backgroundColor.red + 0.587f * backgroundColor.green + 0.114f * backgroundColor.blue) < 0.5f
-  }
+  val colors = MaterialTheme.colorScheme
+  val isAppDark = colors.onSurface.luminance() > colors.surface.luminance()
   val isCustomBackground = viewState.backgroundStyle != PlaybackBackgroundStyle.Solid
   val isScreenDark = isCustomBackground || isAppDark
 
@@ -169,7 +168,7 @@ private fun BookPlayPreview(
   @PreviewParameter(BookPlayViewStatePreviewProvider::class)
   viewState: BookPlayViewState,
 ) {
-  ClioTheme {
+  ListennTheme {
     BookPlayView(
       viewState = viewState,
       bookId = BookId("preview"),

@@ -2,7 +2,6 @@
 
 import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -11,8 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import de.clio.core.ui.GlassAlertDialog
 import kotlin.math.roundToInt
 import de.clio.core.strings.R as StringsR
 
@@ -25,9 +26,11 @@ fun TimeSettingDialog(
   maxSeconds: Int,
   onSecondsConfirm: (Int) -> Unit,
   onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   var sliderValue by remember { mutableFloatStateOf(currentSeconds.toFloat()) }
-  AlertDialog(
+  GlassAlertDialog(
+    modifier = modifier,
     onDismissRequest = onDismiss,
     title = {
       Text(text = title)

@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
+import de.clio.core.ui.GlassCard
 import de.clio.core.strings.R as StringsR
 import de.clio.core.ui.R as UiR
 
@@ -22,7 +22,7 @@ internal fun FolderModeBook(
   book: SelectFolderTypeViewState.Book,
   modifier: Modifier = Modifier,
 ) {
-  Card(modifier) {
+  GlassCard(modifier) {
     Column {
       Image(
         modifier = Modifier
