@@ -1,8 +1,6 @@
 # Listenn
 
-Listenn is a free, open-source audiobook player for Android. It plays files stored on your device, remembers where you stopped, and works without an account. Anyone is welcome to use it, report a bug, suggest a feature, or contribute.
-
-Listenn is a fork of [Clio Audiobook Player](https://github.com/mryx007/clio-audiobook-player), which is based on [Voice](https://github.com/PaulWoitaschek/Voice) by Paul Woitaschek.
+Listenn is an independent, free and open-source audiobook player for Android. Play audiobooks stored on your device and pick up where you left off without an account.
 
 ## What you can do
 
@@ -16,11 +14,11 @@ Audio playback and library management work offline. Online cover and book-detail
 
 ## Download
 
-[Download the signed Android APK](https://github.com/False-Avarice/Listenn/releases/latest). Listenn installs alongside Clio and keeps a separate library, settings, and playback progress. The APK is provided as-is.
+Listenn requires Android 9 or later. Download the signed APK from the [latest GitHub release](https://github.com/False-Avarice/Listenn/releases/latest). Listenn can be installed alongside Clio and keeps its own library, settings, and playback progress.
 
 ## Build and run
 
-Open the project in Android Studio, select the `freeDebug` variant, and run it on an Android device or emulator. You can also build the APK or run the unit tests from the project root.
+Set up JDK 25 and Android SDK Platform 37. In Android Studio, select the `freeDebug` variant and run it on an Android device or emulator. To build the APK and run unit tests from the project root, use these commands.
 
 ```sh
 ./gradlew :app:assembleFreeDebug
@@ -29,12 +27,14 @@ Open the project in Android Studio, select the `freeDebug` variant, and run it o
 
 To try a multi-file audiobook, copy its folder to the device, choose **Add content → Folder** in Listenn, and select **Single book** when prompted.
 
-To sign the APK with the Listenn distribution key, place the private keystore at `signing/listenn.p12` and supply its password in `LISTENN_SIGNING_PASSWORD` before running `./gradlew :app:assembleFreeDebug --no-configuration-cache`. The keystore uses the alias `listenn`.
+Local builds use Android debug signing by default. To sign with the Listenn distribution key, place the private keystore at `signing/listenn.p12` and supply its password in `LISTENN_SIGNING_PASSWORD` before running `./gradlew :app:assembleFreeDebug --no-configuration-cache`. The keystore uses the alias `listenn`.
 
 ## Contributing
 
 Bug reports, feature ideas, translations, and code contributions are welcome. See [Architecture](ARCHITECTURE.md) for the module layout.
 
-## License
+## License and credits
 
-Listenn is licensed under the [GNU General Public License v3.0](LICENSE).
+Listenn is licensed under the [GNU General Public License version 3](LICENSE.md).
+
+Listenn is based on [Clio Audiobook Player](https://github.com/mryx007/clio-audiobook-player), which builds on [Voice Audiobook Player](https://github.com/PaulWoitaschek/Voice) by Paul Woitaschek. Thanks to the contributors to both projects.
