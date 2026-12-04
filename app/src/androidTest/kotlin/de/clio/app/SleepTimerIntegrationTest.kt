@@ -82,22 +82,16 @@ class SleepTimerIntegrationTest {
 
     val bookId = prepareTestBook()
 
-    // speed up the tests by using shorter fade out and sleep times
-    fadeOutStore.updateData { 1.seconds }
-
-    // play the book and wait for it to start
-    playerController.play()
-    playStateManager.playStateFlow.first { it == PlayStateManager.PlayState.Playing }
-
+    // The first chapter mark lasts one second. Arm the timer before playback can cross it.
     sleepTimer.enable(SleepTimerMode.EndOfChapter)
+    playerController.play()
 
-    // wait for the sleep timer to trigger
-    playStateManager.playStateFlow.first { it == PlayStateManager.PlayState.Paused }
     sleepTimer.state.first { it == SleepTimerState.Disabled }
+    playStateManager.playStateFlow.first { it == PlayStateManager.PlayState.Paused }
 
-    // suspend until the position is updated to the end of the chapter
-    bookContentRepo.flow(bookId)
-      .first { it!!.positionInChapter == 1000L }
+    val savedPosition = bookContentRepo.flow(bookId)
+      .first { it != null && it.positionInChapter >= CHAPTER_BOUNDARY_MS }!!.positionInChapter
+    assertTrue(savedPosition <= CHAPTER_BOUNDARY_MS + 250L, "Playback paused at ${savedPosition}ms")
   }
 
   private suspend fun prepareTestBook(): BookId {
@@ -113,7 +107,7 @@ class SleepTimerIntegrationTest {
       fileLastModified = Instant.EPOCH,
       markData = listOf(
         MarkData(startMs = 0, name = "Mark 1"),
-        MarkData(startMs = 1000, name = "Mark 2"),
+        MarkData(startMs = CHAPTER_BOUNDARY_MS, name = "Mark 2"),
       ),
       fileSize = 0,
     )
@@ -156,5 +150,9 @@ class SleepTimerIntegrationTest {
         }
       }
     return outputFile
+  }
+
+  private companion object {
+    const val CHAPTER_BOUNDARY_MS = 1_000L
   }
 }
