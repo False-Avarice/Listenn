@@ -6,17 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +37,7 @@ import androidx.palette.graphics.Palette
 import coil.compose.AsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest
+import de.clio.core.ui.PlayButton
 import de.clio.features.bookOverview.overview.BookOverviewItemViewState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,10 +49,11 @@ internal fun NowPlayingSection(
   book: BookOverviewItemViewState,
   onClick: () -> Unit,
   isPlaying: Boolean,
-  onResumeListening: () -> Unit,
+  onPlayPause: () -> Unit,
   modifier: Modifier = Modifier,
   actions: (@Composable () -> Unit)? = null,
 ) {
+  val progress = book.progress.takeUnless { it.isNaN() }?.coerceIn(0f, 1f) ?: 0f
   val context = LocalContext.current
   var coverColor by remember(book.cover) { mutableStateOf<Color?>(null) }
   LaunchedEffect(book.cover) {
@@ -111,72 +110,79 @@ internal fun NowPlayingSection(
       color = containerColor,
       modifier = Modifier.fillMaxWidth(),
     ) {
-      Row(
+      Column(
         modifier = Modifier
           .fillMaxWidth()
           .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Box(
-          modifier = Modifier
-            .size(80.dp)
-            .clip(MaterialTheme.shapes.small),
-          contentAlignment = Alignment.Center,
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          AsyncImage(
-            model = book.cover,
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop,
-            fallback = painterResource(id = UiR.drawable.album_art),
-            error = painterResource(id = UiR.drawable.album_art),
-          )
-        }
-
-        Spacer(modifier = Modifier.width(14.dp))
-
-        Column(
-          modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Text(
-            text = book.name,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-          val subtitle = buildString {
-            book.author?.let { append(it) }
-            if (book.remainingTime.isNotEmpty()) {
-              if (isNotEmpty()) append(" • ")
-              append(book.remainingTime)
-            }
-            if (isNotEmpty()) append(" • ")
-            append("${(book.progress.coerceIn(0f, 1f) * 100).toInt()}%")
+          Box(
+            modifier = Modifier
+              .size(72.dp)
+              .clip(MaterialTheme.shapes.small),
+            contentAlignment = Alignment.Center,
+          ) {
+            AsyncImage(
+              model = book.cover,
+              contentDescription = null,
+              modifier = Modifier.matchParentSize(),
+              contentScale = ContentScale.Crop,
+              fallback = painterResource(id = UiR.drawable.album_art),
+              error = painterResource(id = UiR.drawable.album_art),
+            )
           }
-          if (subtitle.isNotEmpty()) {
+
+          Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
             Text(
-              text = subtitle,
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              maxLines = 1,
+              text = book.name,
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              maxLines = 2,
               overflow = TextOverflow.Ellipsis,
             )
+            val subtitle = listOfNotNull(
+              book.author?.takeIf { it.isNotBlank() },
+              book.remainingTime.takeIf { it.isNotEmpty() },
+            ).joinToString(" • ")
+            if (subtitle.isNotEmpty()) {
+              Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
           }
+
+          PlayButton(playing = isPlaying, fabSize = 48.dp, iconSize = 24.dp, onPlayClick = onPlayPause)
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
           BookProgressIndicator(
-            progress = book.progress,
+            progress = progress,
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-            modifier = Modifier.fillMaxWidth().height(4.dp),
+            modifier = Modifier.weight(1f).height(6.dp),
+            showTrackWhenEmpty = true,
           )
-          TextButton(onClick = onResumeListening) {
-            Text(
-              stringResource(
-                if (isPlaying) StringsR.string.library_now_playing_open_player else StringsR.string.library_now_playing_resume,
-              ),
-            )
-          }
+          Text(
+            text = "${(progress * 100).toInt()}%",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }

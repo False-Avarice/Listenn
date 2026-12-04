@@ -148,7 +148,7 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
     viewState = viewState,
     onSettingsClick = bookOverviewViewModel::onSettingsClick,
     onBookClick = bookOverviewViewModel::onBookClick,
-    onResumeListening = bookOverviewViewModel::onResumeListening,
+    onCurrentBookPlayPause = bookOverviewViewModel::playPause,
     onAddAudiobook = bookOverviewViewModel::onAddAudiobook,
     onBookLongClick = bookOverviewViewModel::onBookLongClick,
     onClearSelection = bookOverviewViewModel::onClearSelection,
@@ -245,7 +245,7 @@ internal fun BookOverview(
   onAddToQueueClick: () -> Unit = {},
   onTabSelect: (OverviewTab) -> Unit = {},
   onReorderQueue: (List<BookId>) -> Unit = {},
-  onResumeListening: (BookId) -> Unit = {},
+  onCurrentBookPlayPause: () -> Unit = {},
   onAddAudiobook: () -> Unit = {},
   onReconnectFoldersClick: () -> Unit = {},
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -430,7 +430,7 @@ internal fun BookOverview(
             isSearching = viewState.searchQuery.isNotBlank(),
             currentBook = viewState.currentBook,
             isPlaying = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
-            onResumeListening = onResumeListening,
+            onCurrentBookPlayPause = onCurrentBookPlayPause,
           )
         } else {
           when (viewState.layoutMode) {
@@ -461,7 +461,7 @@ internal fun BookOverview(
                 contentPadding = listContentPadding,
                 currentBook = viewState.currentBook,
                 isPlaying = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
-                onResumeListening = onResumeListening,
+                onCurrentBookPlayPause = onCurrentBookPlayPause,
               )
             }
             BookOverviewLayoutMode.Grid -> {
@@ -492,7 +492,7 @@ internal fun BookOverview(
                 contentPadding = listContentPadding,
                 currentBook = viewState.currentBook,
                 isPlaying = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
-                onResumeListening = onResumeListening,
+                onCurrentBookPlayPause = onCurrentBookPlayPause,
               )
             }
           }

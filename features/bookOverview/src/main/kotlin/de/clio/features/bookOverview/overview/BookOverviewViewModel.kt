@@ -391,11 +391,6 @@ class BookOverviewViewModel(
     toggleSelection(id)
   }
 
-  fun onResumeListening(id: BookId) {
-    playerController.play(id)
-    navigator.goTo(Destination.Playback(id))
-  }
-
   private fun toggleSelection(id: BookId) {
     selectedBookIds = if (id in selectedBookIds) {
       selectedBookIds - id

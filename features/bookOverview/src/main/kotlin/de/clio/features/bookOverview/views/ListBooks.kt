@@ -81,7 +81,7 @@ internal fun ListBooks(
   contentPadding: PaddingValues = PaddingValues(top = 4.dp, start = 12.dp, end = 12.dp, bottom = 16.dp),
   currentBook: BookOverviewItemViewState? = null,
   isPlaying: Boolean = false,
-  onResumeListening: (BookId) -> Unit = {},
+  onCurrentBookPlayPause: () -> Unit = {},
   hideActiveBookInOverview: Boolean = true,
   initialCategory: BookOverviewCategory? = null,
   onCategorySelect: (BookOverviewCategory?) -> Unit = {},
@@ -148,7 +148,7 @@ internal fun ListBooks(
           book = currentBook,
           onClick = { onBookClick(currentBook.id) },
           isPlaying = isPlaying,
-          onResumeListening = { onResumeListening(currentBook.id) },
+          onPlayPause = onCurrentBookPlayPause,
           modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp),
           actions = {
             HeaderActions(

@@ -165,8 +165,6 @@
     <!-- Library empty-state prompt shown before the first audiobook is added. -->
     <string name="library.empty.add_first_book">Add an audiobook file or folder to start listening.</string>
     <string name="library.empty.add_audiobook">Add audiobook</string>
-    <string name="library.now_playing.resume">Resume listening</string>
-    <string name="library.now_playing.open_player">Open player</string>
     <!-- Title for screens and rows that manage audiobook folders. -->
     <string name="library.folders.title">Audiobook folders</string>
     <string name="library.folders.unavailable">Storage unavailable or access lost</string>

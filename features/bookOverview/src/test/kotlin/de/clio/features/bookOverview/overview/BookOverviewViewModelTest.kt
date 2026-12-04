@@ -317,10 +317,9 @@ class BookOverviewViewModelTest {
   }
 
   @Test
-  fun `resume starts the selected audiobook and opens its player`() {
+  fun `now playing control toggles playback on the overview`() {
     val navigator = mockk<Navigator>(relaxed = true)
     val player = mockk<PlayerController>(relaxed = true)
-    val audiobook = book(name = "The Fellowship of the Ring")
     val viewModel = viewModel(
       folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
       folderPickerMovedDialogShownStore = MemoryDataStore(false),
@@ -328,10 +327,10 @@ class BookOverviewViewModelTest {
       playerController = player,
     )
 
-    viewModel.onResumeListening(audiobook.id)
+    viewModel.playPause()
 
-    verify(exactly = 1) { player.play(audiobook.id) }
-    verify(exactly = 1) { navigator.goTo(Destination.Playback(audiobook.id)) }
+    verify(exactly = 1) { player.playPause() }
+    verify(exactly = 0) { navigator.goTo(any()) }
   }
 
   @Test

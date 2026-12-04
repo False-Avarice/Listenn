@@ -129,8 +129,9 @@ internal fun BookProgressIndicator(
   modifier: Modifier = Modifier,
   color: Color = MaterialTheme.colorScheme.primary,
   trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+  showTrackWhenEmpty: Boolean = false,
 ) {
-  if (progress > 0f) {
+  if (progress > 0f || showTrackWhenEmpty) {
     LinearProgressIndicator(
       progress = { progress.coerceIn(0f, 1f) },
       modifier = modifier,
