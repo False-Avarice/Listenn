@@ -257,6 +257,14 @@
     <string name="playback.chapter.previous">Previous chapter</string>
     <!-- Menu label for toggling silence skipping during playback. -->
     <string name="playback.option.skip_silence">Skip Silence</string>
+    <string name="playback.menu">Playback options</string>
+    <string name="playback.menu.locked">Playback options, playback locked</string>
+    <string name="playback.menu.add_bookmark">Add bookmark</string>
+    <string name="playback.menu.stop_timer">Turn off sleep timer</string>
+    <plurals name="playback.menu.queue_count">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
     <!-- Menu and dialog title for changing volume gain. -->
     <string name="playback.option.volume_boost">Volume boost</string>
     <!-- Label for remaining playback time. -->
@@ -485,8 +493,8 @@
     <string name="statistics.tab_audiobooks">Audiobooks</string>
     <string name="statistics.hours_format">%.1f hours</string>
     <string name="settings.player_controls.title">Player controls</string>
-    <string name="settings.player_controls.summary">Customize visible buttons in player</string>
-    <string name="settings.player_controls.lock">Lock button</string>
+    <string name="settings.player_controls.summary">Customize which controls appear in the player</string>
+    <string name="settings.player_controls.lock">Playback lock</string>
     <string name="settings.player_controls.lock_summary">Prevent accidental touches during playback</string>
     <string name="settings.player_controls.equalizer">Equalizer &amp; sound</string>
     <string name="settings.player_controls.equalizer_summary">Quick access to sound settings</string>
@@ -497,9 +505,9 @@
     <string name="settings.player_controls.speed">Playback speed</string>
     <string name="settings.player_controls.speed_summary">Adjust playback tempo</string>
     <string name="settings.player_controls.queue">Queue</string>
-    <string name="settings.player_controls.queue_summary">Show queue button in player</string>
+    <string name="settings.player_controls.queue_summary">Show the queue in Playback options</string>
     <string name="settings.player_controls.chapter_bar">Chapter bar</string>
     <string name="settings.player_controls.chapter_bar_summary">Show chapter title and progress in player</string>
-    <string name="settings.player_controls.category.buttons">Visible buttons</string>
+    <string name="settings.player_controls.category.buttons">Visible controls</string>
     <string name="settings.player_controls.category.seeking">Skip duration</string>
 </resources>

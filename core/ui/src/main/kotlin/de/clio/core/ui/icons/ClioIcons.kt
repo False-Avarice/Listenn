@@ -11,6 +11,63 @@ import androidx.compose.ui.unit.dp
 
 object ClioIcons {
 
+  val Menu: ImageVector =
+    ImageVector.Builder(
+      name = "Menu",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    ).apply {
+      path(fill = SolidColor(Color.Black)) {
+        moveTo(3f, 6f)
+        horizontalLineTo(21f)
+        verticalLineTo(8f)
+        horizontalLineTo(3f)
+        close()
+        moveTo(3f, 11f)
+        horizontalLineTo(21f)
+        verticalLineTo(13f)
+        horizontalLineTo(3f)
+        close()
+        moveTo(3f, 16f)
+        horizontalLineTo(21f)
+        verticalLineTo(18f)
+        horizontalLineTo(3f)
+        close()
+      }
+    }.build()
+
+  val VolumeUp: ImageVector =
+    ImageVector.Builder(
+      name = "VolumeUp",
+      defaultWidth = 24.dp,
+      defaultHeight = 24.dp,
+      viewportWidth = 24f,
+      viewportHeight = 24f,
+    ).apply {
+      path(fill = SolidColor(Color.Black)) {
+        moveTo(3f, 9f)
+        verticalLineTo(15f)
+        horizontalLineTo(7f)
+        lineTo(12f, 20f)
+        verticalLineTo(4f)
+        lineTo(7f, 9f)
+        close()
+        moveTo(14f, 8f)
+        curveTo(16f, 9f, 17f, 10.5f, 17f, 12f)
+        curveTo(17f, 13.5f, 16f, 15f, 14f, 16f)
+        close()
+        moveTo(14f, 3f)
+        curveTo(18f, 4f, 21f, 7.5f, 21f, 12f)
+        curveTo(21f, 16.5f, 18f, 20f, 14f, 21f)
+        verticalLineTo(19f)
+        curveTo(17f, 18f, 19f, 15.5f, 19f, 12f)
+        curveTo(19f, 8.5f, 17f, 6f, 14f, 5f)
+        close()
+      }
+    }.build()
+
   /*
    * Source: https://fonts.gstatic.com/render/v1/Material+Symbols+Outlined/24dp/add.kt?var=opsz,wght,FILL,GRAD,ROND@24,400,0,0,50
    * Generated: 2026-06-20T11:13:08Z

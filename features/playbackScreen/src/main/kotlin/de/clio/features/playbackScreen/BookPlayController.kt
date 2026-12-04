@@ -85,7 +85,7 @@ fun BookPlayScreen(bookId: BookId) {
     onSkipToNext = viewModel::next,
     onSkipToPrevious = viewModel::previous,
     onBookmarkClick = viewModel::onBookmarkClick,
-    onBookmarkLongClick = viewModel::onBookmarkLongClick,
+    onAddBookmarkClick = viewModel::onAddBookmarkClick,
     onSkipSilenceClick = viewModel::toggleSkipSilence,
     onSleepTimerClick = viewModel::toggleSleepTimer,
     onVolumeBoostClick = viewModel::onVolumeGainIconClick,

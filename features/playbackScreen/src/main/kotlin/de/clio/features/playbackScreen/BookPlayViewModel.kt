@@ -589,7 +589,7 @@ class BookPlayViewModel(
     navigator.goTo(Destination.Bookmarks(bookId))
   }
 
-  fun onBookmarkLongClick() {
+  fun onAddBookmarkClick() {
     scope.launch {
       val book = currentBook() ?: return@launch
       bookmarkRepository.addBookmarkAtBookPosition(
