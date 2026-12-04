@@ -11,12 +11,10 @@ import de.clio.core.documentfile.CachedDocumentFileFactory
 import de.clio.core.logging.api.Logger
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 @ContributesBinding(AppScope::class)
 public class AudiobookFoldersImpl
@@ -34,8 +32,6 @@ internal constructor(
   private val analytics: Analytics,
   private val persistedUriPermissions: PersistedUriPermissions,
 ) : AudiobookFolders {
-
-  private val scope = MainScope()
 
   public override fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>> {
     val flows = FolderType.entries
@@ -74,43 +70,41 @@ internal constructor(
     return cachedDocumentFileFactory.create(uri)
   }
 
-  public override fun add(
+  public override suspend fun add(
     uri: Uri,
     type: FolderType,
-  ) {
-    analytics.event("add_folder", mapOf("type" to type.name))
+  ): Boolean {
+    val resolver = context.contentResolver
+    val readPermission = Intent.FLAG_GRANT_READ_URI_PERMISSION
     try {
-      context.contentResolver.takePersistableUriPermission(
-        uri,
-        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-      )
+      resolver.takePersistableUriPermission(uri, readPermission or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
     } catch (_: SecurityException) {
-      Logger.w("Could not release uri permission for $uri")
+      resolver.takePersistableUriPermission(uri, readPermission)
     }
-    scope.launch {
-      dataStore(type).updateData {
-        it + uri
-      }
+    analytics.event("add_folder", mapOf("type" to type.name))
+    var added = false
+    dataStore(type).updateData { folders ->
+      added = uri !in folders
+      folders + uri
     }
+    return added
   }
 
-  public override fun remove(
+  public override suspend fun remove(
     uri: Uri,
     folderType: FolderType,
   ) {
     analytics.event("remove_folder", mapOf("type" to folderType.name))
+    dataStore(folderType).updateData { it - uri }
+    if (FolderType.entries.any { uri in dataStore(it).data.first() }) return
+    val resolver = context.contentResolver
+    val permissions = resolver.persistedUriPermissions.firstOrNull { it.uri == uri } ?: return
+    val read = if (permissions.isReadPermission) Intent.FLAG_GRANT_READ_URI_PERMISSION else 0
+    val write = if (permissions.isWritePermission) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0
     try {
-      context.contentResolver.releasePersistableUriPermission(
-        uri,
-        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-      )
+      resolver.releasePersistableUriPermission(uri, read or write)
     } catch (_: SecurityException) {
       Logger.w("Could not release uri permission for $uri")
-    }
-    scope.launch {
-      dataStore(folderType).updateData { folders ->
-        folders - uri
-      }
     }
   }
 

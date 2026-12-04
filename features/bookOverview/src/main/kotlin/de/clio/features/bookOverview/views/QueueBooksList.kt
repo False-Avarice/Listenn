@@ -71,6 +71,8 @@ internal fun QueueBooksList(
   modifier: Modifier = Modifier,
   isSearching: Boolean = false,
   currentBook: BookOverviewItemViewState? = null,
+  isPlaying: Boolean = false,
+  onResumeListening: (BookId) -> Unit = {},
 ) {
   var currentBooks by remember { mutableStateOf(books) }
   var draggingBookId by remember { mutableStateOf<BookId?>(null) }
@@ -116,6 +118,8 @@ internal fun QueueBooksList(
           NowPlayingSection(
             book = currentBook,
             onClick = { onBookClick(currentBook.id) },
+            isPlaying = isPlaying,
+            onResumeListening = { onResumeListening(currentBook.id) },
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp),
           )
           if (currentBooks.isNotEmpty()) {

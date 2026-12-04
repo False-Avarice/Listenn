@@ -1,7 +1,6 @@
 package de.clio.features.folderPicker.addcontent
 
 import android.net.Uri
-import de.clio.core.data.folders.AudiobookFolders
 import de.clio.core.data.folders.FolderType
 import de.clio.features.folderPicker.folderPicker.FileTypeSelection
 import de.clio.navigation.Destination
@@ -13,7 +12,6 @@ import dev.zacsweers.metro.AssistedInject
 
 @AssistedInject
 class AddContentViewModel(
-  private val audiobookFolders: AudiobookFolders,
   private val navigator: Navigator,
   @Assisted
   private val origin: Origin,
@@ -25,15 +23,7 @@ class AddContentViewModel(
   ) {
     when (type) {
       FileTypeSelection.File -> {
-        audiobookFolders.add(uri, FolderType.SingleFile)
-        when (origin) {
-          Origin.Default -> {
-            navigator.setRoot(Destination.BookOverview)
-          }
-          Origin.Onboarding -> {
-            navigator.goTo(Destination.OnboardingBatteryOptimization)
-          }
-        }
+        navigator.goTo(Destination.ImportAudiobooks(uri, FolderType.SingleFile, origin))
       }
       FileTypeSelection.Folder -> {
         navigator.goTo(

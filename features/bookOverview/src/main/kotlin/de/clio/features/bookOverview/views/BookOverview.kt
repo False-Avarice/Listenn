@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -147,6 +148,8 @@ fun BookOverviewScreen(modifier: Modifier = Modifier) {
     viewState = viewState,
     onSettingsClick = bookOverviewViewModel::onSettingsClick,
     onBookClick = bookOverviewViewModel::onBookClick,
+    onResumeListening = bookOverviewViewModel::onResumeListening,
+    onAddAudiobook = bookOverviewViewModel::onAddAudiobook,
     onBookLongClick = bookOverviewViewModel::onBookLongClick,
     onClearSelection = bookOverviewViewModel::onClearSelection,
     onSelectAllClick = { bookOverviewViewModel.onSelectAllClick(viewState.allBookIds) },
@@ -241,6 +244,8 @@ internal fun BookOverview(
   onAddToQueueClick: () -> Unit = {},
   onTabSelect: (OverviewTab) -> Unit = {},
   onReorderQueue: (List<BookId>) -> Unit = {},
+  onResumeListening: (BookId) -> Unit = {},
+  onAddAudiobook: () -> Unit = {},
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
   onGridColumnCountChange: (Int) -> Unit = {},
   onSortOrderChange: (BookSortOrder) -> Unit = {},
@@ -390,6 +395,21 @@ internal fun BookOverview(
               textAlign = TextAlign.Center,
             )
           }
+        } else if (viewState.selectedTab == OverviewTab.Books && viewState.showAddBookHint && !hasBooks) {
+          Column(
+            modifier = Modifier.fillMaxSize().padding(listContentPadding).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+          ) {
+            Text(
+              text = stringResource(StringsR.string.library_empty_add_first_book),
+              style = MaterialTheme.typography.bodyLarge,
+              textAlign = TextAlign.Center,
+            )
+            Button(onClick = onAddAudiobook) {
+              Text(stringResource(StringsR.string.library_empty_add_audiobook))
+            }
+          }
         } else if (viewState.selectedTab == OverviewTab.Queue) {
           QueueBooksList(
             books = viewState.queueBooks,
@@ -407,6 +427,8 @@ internal fun BookOverview(
             contentPadding = listContentPadding,
             isSearching = viewState.searchQuery.isNotBlank(),
             currentBook = viewState.currentBook,
+            isPlaying = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
+            onResumeListening = onResumeListening,
           )
         } else {
           when (viewState.layoutMode) {
@@ -436,6 +458,8 @@ internal fun BookOverview(
                 queueCount = viewState.queueCount,
                 contentPadding = listContentPadding,
                 currentBook = viewState.currentBook,
+                isPlaying = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
+                onResumeListening = onResumeListening,
               )
             }
             BookOverviewLayoutMode.Grid -> {
@@ -465,6 +489,8 @@ internal fun BookOverview(
                 queueCount = viewState.queueCount,
                 contentPadding = listContentPadding,
                 currentBook = viewState.currentBook,
+                isPlaying = viewState.playButtonState == BookOverviewViewState.PlayButtonState.Playing,
+                onResumeListening = onResumeListening,
               )
             }
           }

@@ -134,7 +134,14 @@
     <!-- Title for folder mode where the selected folder is one book. -->
     <string name="folder.mode.single.title">Single Book Mode: One folder equals one book.</string>
     <!-- Empty-state message when no books are detected from selected files. -->
-    <string name="folder.type.book_example.empty">Listenn could not detect any books. Are there any audio files?</string>
+    <string name="folder.type.book_example.empty">No supported audio files found for this layout. Try a different layout or choose another folder.</string>
+    <string name="folder.import.choose_folder">Choose another folder</string>
+    <string name="folder.import.scanning">Checking for playable audiobooks…</string>
+    <string name="folder.import.no_playable_audio">No playable audio was found. Try another file or folder.</string>
+    <string name="folder.import.access_denied">Listenn couldn’t read this selection. Choose a file or folder you can access.</string>
+    <string name="folder.import.failed">The import couldn’t finish. Try selecting the file or folder again.</string>
+    <string name="folder.import.back_to_selection">Back to selection</string>
+    <string name="folder.import.picker_unavailable">The Android file picker is unavailable.</string>
     <!-- Header above the preview of books detected from a folder structure. -->
     <string name="folder.type.book_example.header">This would lead to the following books being detected</string>
     <!-- Pluralized file count shown in folder structure previews. -->
@@ -156,7 +163,10 @@
     <!-- Library category header for books not started yet. -->
     <string name="library.category.not_started.title">Not started Yet</string>
     <!-- Library empty-state prompt shown before the first audiobook is added. -->
-    <string name="library.empty.add_first_book">Let\'s add your audiobook folder so you can start listening!</string>
+    <string name="library.empty.add_first_book">Add an audiobook file or folder to start listening.</string>
+    <string name="library.empty.add_audiobook">Add audiobook</string>
+    <string name="library.now_playing.resume">Resume listening</string>
+    <string name="library.now_playing.open_player">Open player</string>
     <!-- Title for screens and rows that manage audiobook folders. -->
     <string name="library.folders.title">Audiobook folders</string>
     <!-- Title for the one-time dialog shown from the old audiobook folders shortcut. -->
@@ -237,10 +247,14 @@
     <string name="playback.battery_optimization.rationale">Due to your Power restrictions, playback interruptions might happen.</string>
     <!-- Content description prefix for the currently playing chapter. -->
     <string name="playback.chapter.current.content_description">Current chapter</string>
+    <string name="playback.book.progress">Book progress</string>
+    <string name="playback.chapter.progress">Chapter progress</string>
+    <string name="playback.chapter.show_list">Show chapters</string>
+    <string name="playback.chapter.hide_list">Hide chapters</string>
     <!-- Content description for moving to the next chapter or track. -->
-    <string name="playback.chapter.next">Next track</string>
+    <string name="playback.chapter.next">Next chapter</string>
     <!-- Content description for moving to the previous chapter or track. -->
-    <string name="playback.chapter.previous">Previous track</string>
+    <string name="playback.chapter.previous">Previous chapter</string>
     <!-- Menu label for toggling silence skipping during playback. -->
     <string name="playback.option.skip_silence">Skip Silence</string>
     <!-- Menu and dialog title for changing volume gain. -->

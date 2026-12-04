@@ -2,7 +2,7 @@
 
 internal data class SelectFolderTypeViewState(
   val books: List<Book>,
-  val selectedFolderMode: FolderMode,
+  val selectedFolderMode: FolderMode?,
   val loading: Boolean,
   val noBooksDetected: Boolean,
   val addButtonVisible: Boolean,

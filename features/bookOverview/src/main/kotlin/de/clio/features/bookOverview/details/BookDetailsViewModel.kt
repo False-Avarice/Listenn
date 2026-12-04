@@ -6,6 +6,7 @@ import de.clio.core.data.BookContent
 import de.clio.core.data.BookId
 import de.clio.core.data.repo.BookRepository
 import de.clio.core.logging.api.Logger
+import de.clio.core.playback.PlayerController
 import de.clio.core.scanner.EmbeddedBookSynopsis
 import de.clio.navigation.Destination
 import de.clio.navigation.Navigator
@@ -30,6 +31,7 @@ class BookDetailsViewModel(
   private val bookRepository: BookRepository,
   private val catalog: OpenLibraryCatalog,
   private val embeddedBookSynopsis: EmbeddedBookSynopsis,
+  private val playerController: PlayerController,
   private val navigator: Navigator,
   dispatcherProvider: DispatcherProvider,
   @Assisted private val bookId: BookId,
@@ -53,6 +55,8 @@ class BookDetailsViewModel(
   }
 
   fun onPlayClick() {
+    if (state.value !is BookDetailsViewState.Content) return
+    playerController.play(bookId)
     navigator.goTo(Destination.Playback(bookId))
   }
 

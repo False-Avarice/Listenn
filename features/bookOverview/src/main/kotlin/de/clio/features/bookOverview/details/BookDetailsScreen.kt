@@ -81,7 +81,10 @@ internal fun BookDetailsScreen(bookId: BookId) {
           }
         },
         actions = {
-          IconButton(onClick = viewModel::onPlayClick) {
+          IconButton(
+            onClick = viewModel::onPlayClick,
+            enabled = state is BookDetailsViewModel.BookDetailsViewState.Content,
+          ) {
             Icon(
               imageVector = ClioIcons.PlayArrow,
               contentDescription = stringResource(StringsR.string.book_details_play),

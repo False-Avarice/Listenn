@@ -3,7 +3,6 @@ package de.clio.features.folderPicker.selectType
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.documentfile.provider.DocumentFile
 import de.clio.core.common.DispatcherProvider
 import de.clio.core.data.audioFileCount
-import de.clio.core.data.folders.AudiobookFolders
 import de.clio.core.data.folders.FolderType
 import de.clio.core.data.isAudioFile
 import de.clio.core.documentfile.CachedDocumentFile
@@ -28,7 +26,6 @@ import kotlinx.coroutines.withContext
 @AssistedInject
 class SelectFolderTypeViewModel(
   private val dispatcherProvider: DispatcherProvider,
-  private val audiobookFolders: AudiobookFolders,
   private val navigator: Navigator,
   private val documentFileFactory: CachedDocumentFileFactory,
   @Assisted
@@ -39,26 +36,19 @@ class SelectFolderTypeViewModel(
   private val origin: Origin,
 ) {
 
-  private var selectedFolderMode: MutableState<FolderMode?> = mutableStateOf(null)
+  private var selectedFolderMode by mutableStateOf<FolderMode?>(null)
 
   private fun CachedDocumentFile.defaultFolderMode(): FolderMode {
     return when {
       name in listOf("Audiobooks", "Hörbücher") -> FolderMode.Audiobooks
-      children.any { it.isAudioFile() } && children.any { it.isDirectory } -> {
-        FolderMode.Audiobooks
-      }
-      children.any {
-        val fileIsAudiobookThresholdMb = 200
-        it.isAudioFile() && it.length > fileIsAudiobookThresholdMb * 1_000_000
-      } -> {
-        FolderMode.Audiobooks
-      }
+      children.any { it.isAudioFile() } && children.any { it.isDirectory } -> FolderMode.Audiobooks
+      children.any { it.isAudioFile() && it.length > 200_000_000 } -> FolderMode.Audiobooks
       else -> FolderMode.SingleBook
     }
   }
 
   internal fun setFolderMode(folderMode: FolderMode) {
-    selectedFolderMode.value = folderMode
+    selectedFolderMode = folderMode
   }
 
   internal fun onCloseClick() {
@@ -66,23 +56,13 @@ class SelectFolderTypeViewModel(
   }
 
   internal fun add() {
-    audiobookFolders.add(
-      uri = uri,
-      type = when (selectedFolderMode.value) {
-        FolderMode.Audiobooks -> FolderType.Root
-        FolderMode.SingleBook -> FolderType.SingleFolder
-        FolderMode.Authors -> FolderType.Author
-        null -> error("Add should not be clickable at this point")
-      },
-    )
-    when (origin) {
-      Origin.Default -> {
-        navigator.setRoot(Destination.BookOverview)
-      }
-      Origin.Onboarding -> {
-        navigator.goTo(Destination.OnboardingBatteryOptimization)
-      }
+    val type = when (selectedFolderMode) {
+      FolderMode.Audiobooks -> FolderType.Root
+      FolderMode.SingleBook -> FolderType.SingleFolder
+      FolderMode.Authors -> FolderType.Author
+      null -> return
     }
+    navigator.goTo(Destination.ImportAudiobooks(uri, type, origin))
   }
 
   @Composable
@@ -90,17 +70,20 @@ class SelectFolderTypeViewModel(
     val documentFile: CachedDocumentFile = remember {
       documentFileFactory.create(documentFile.uri)
     }
-    val selectedFolderMode = selectedFolderMode.value ?: documentFile.defaultFolderMode().also {
-      selectedFolderMode.value = it
+    LaunchedEffect(documentFile) {
+      if (selectedFolderMode == null) {
+        val suggestedMode = withContext(dispatcherProvider.io) { documentFile.defaultFolderMode() }
+        if (selectedFolderMode == null) selectedFolderMode = suggestedMode
+      }
     }
-    var books: List<SelectFolderTypeViewState.Book> by remember {
-      mutableStateOf(emptyList())
+    val mode = selectedFolderMode
+    var books: List<SelectFolderTypeViewState.Book>? by remember(mode) {
+      mutableStateOf(null)
     }
-    var loading by remember { mutableStateOf(true) }
-    LaunchedEffect(selectedFolderMode) {
-      loading = true
-      withContext(dispatcherProvider.io) {
-        books = when (selectedFolderMode) {
+    LaunchedEffect(mode) {
+      if (mode == null) return@LaunchedEffect
+      books = withContext(dispatcherProvider.io) {
+        val candidates = when (mode) {
           FolderMode.Audiobooks -> {
             documentFile.children.map { child ->
               SelectFolderTypeViewState.Book(
@@ -138,15 +121,15 @@ class SelectFolderTypeViewModel(
             }
           }
         }
-        loading = false
+        candidates.filter { it.fileCount > 0 }
       }
     }
     return SelectFolderTypeViewState(
-      books = books,
-      selectedFolderMode = selectedFolderMode,
-      loading = loading,
-      noBooksDetected = !loading && books.isEmpty(),
-      addButtonVisible = books.isNotEmpty(),
+      books = books.orEmpty(),
+      selectedFolderMode = mode,
+      loading = books == null,
+      noBooksDetected = books?.isEmpty() == true,
+      addButtonVisible = !books.isNullOrEmpty(),
     )
   }
 

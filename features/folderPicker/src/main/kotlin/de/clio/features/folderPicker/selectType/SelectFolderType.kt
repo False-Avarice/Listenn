@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -105,6 +106,7 @@ private fun SelectFolderType(
     Content(
       contentPadding = contentPadding,
       onFolderModeSelect = onFolderModeSelect,
+      onBackClick = onBackClick,
       viewState = viewState,
     )
   }
@@ -115,6 +117,7 @@ private fun Content(
   contentPadding: PaddingValues,
   viewState: SelectFolderTypeViewState,
   onFolderModeSelect: (FolderMode) -> Unit,
+  onBackClick: () -> Unit,
 ) {
   LazyVerticalGrid(
     columns = GridCells.Adaptive(150.dp),
@@ -161,7 +164,12 @@ private fun Content(
           key = "noBooksDetected",
           span = { GridItemSpan(maxLineSpan) },
         ) {
-          Text(text = stringResource(id = StringsR.string.folder_type_book_example_empty))
+          Column(Modifier.padding(16.dp)) {
+            Text(text = stringResource(id = StringsR.string.folder_type_book_example_empty))
+            TextButton(onClick = onBackClick) {
+              Text(stringResource(StringsR.string.folder_import_choose_folder))
+            }
+          }
         }
       } else {
         item(span = { GridItemSpan(maxLineSpan) }) {

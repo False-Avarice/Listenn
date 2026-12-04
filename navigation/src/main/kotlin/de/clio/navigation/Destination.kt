@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.navigation3.runtime.NavKey
 import de.clio.core.common.serialization.UriSerializer
 import de.clio.core.data.BookId
+import de.clio.core.data.folders.FolderType
 import kotlinx.serialization.Serializable
 
 sealed interface Destination {
@@ -93,6 +94,15 @@ sealed interface Destination {
     val origin: Origin,
   ) : Compose {
     override val trackingName: String = "SelectFolderType"
+  }
+
+  @Serializable
+  data class ImportAudiobooks(
+    val uri: @Serializable(with = UriSerializer::class) Uri,
+    val type: FolderType,
+    val origin: Origin,
+  ) : Compose {
+    override val trackingName: String = "ImportAudiobooks"
   }
 
   @Serializable

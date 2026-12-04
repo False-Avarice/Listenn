@@ -314,6 +314,24 @@ class BookOverviewViewModelTest {
   }
 
   @Test
+  fun `resume starts the selected audiobook and opens its player`() {
+    val navigator = mockk<Navigator>(relaxed = true)
+    val player = mockk<PlayerController>(relaxed = true)
+    val audiobook = book(name = "The Fellowship of the Ring")
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      navigator = navigator,
+      playerController = player,
+    )
+
+    viewModel.onResumeListening(audiobook.id)
+
+    verify(exactly = 1) { player.play(audiobook.id) }
+    verify(exactly = 1) { navigator.goTo(Destination.Playback(audiobook.id)) }
+  }
+
+  @Test
   fun `dismissing moved dialog marks it shown and hides folder picker icon`() = runTest {
     val folderPickerMovedDialogShownStore = MemoryDataStore(false)
     val viewModel = viewModel(
@@ -403,6 +421,7 @@ class BookOverviewViewModelTest {
     folderPickerMovedDialogShownStore: DataStore<Boolean>,
     navigator: Navigator = mockk(),
     appInfoProvider: AppInfoProvider = appInfoProvider(),
+    playerController: PlayerController = mockk(),
   ): BookOverviewViewModel {
     return BookOverviewViewModel(
       queueRepo = FakeBookQueueRepository(),
@@ -414,7 +433,7 @@ class BookOverviewViewModelTest {
         every { scan(any()) } just Runs
       },
       playStateManager = PlayStateManager(),
-      playerController = mockk(),
+      playerController = playerController,
       currentBookStoreDataStore = MemoryDataStore(null),
       folderPickerMovedDialogShownStore = folderPickerMovedDialogShownStore,
       gridModeStore = MemoryDataStore(GridMode.LIST),

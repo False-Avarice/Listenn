@@ -25,43 +25,43 @@ internal class MediaScanner(
 
   suspend fun scan(folders: Map<FolderType, List<CachedDocumentFile>>) {
     val files = folders.flatMap { (folderType, files) ->
-      when (folderType) {
-        FolderType.SingleFile, FolderType.SingleFolder -> {
-          files
-        }
-        FolderType.Root -> {
-          files.flatMap { file ->
-            file.children
-          }
-        }
-        FolderType.Author -> {
-          files.flatMap { folder ->
-            folder.children.flatMap { author ->
-              if (author.isFile) {
-                listOf(author)
-              } else {
-                author.children
-              }
-            }
-          }
-        }
+      files.flatMap { bookCandidates(it, folderType) }
+    }
+    contentRepo.setAllInactiveExcept(files.map { BookId(it.uri) })
+    scanBooks(files, folders.values.flatten())
+  }
+
+  suspend fun scanSource(file: CachedDocumentFile, type: FolderType): Int {
+    return scanBooks(bookCandidates(file, type), listOf(file))
+  }
+
+  private fun bookCandidates(file: CachedDocumentFile, type: FolderType): List<CachedDocumentFile> {
+    return when (type) {
+      FolderType.SingleFile, FolderType.SingleFolder -> listOf(file)
+      FolderType.Root -> file.children
+      FolderType.Author -> file.children.flatMap { author ->
+        if (author.isFile) listOf(author) else author.children
       }
     }
+  }
 
-    contentRepo.setAllInactiveExcept(files.map { BookId(it.uri) })
-
-    val probeFile = folders.values.flatten().findProbeFile()
+  @IgnorableReturnValue
+  private suspend fun scanBooks(
+    files: List<CachedDocumentFile>,
+    sources: List<CachedDocumentFile>,
+  ): Int {
+    val probeFile = sources.findProbeFile()
     if (probeFile != null) {
       if (deviceHasPermissionBug.checkForBugAndSet(probeFile)) {
         Logger.w("Device has permission bug, aborting scan! Probed $probeFile")
-        return
+        return 0
       }
     }
 
     val concurrency = (Runtime.getRuntime().availableProcessors() * 2).coerceIn(4, 16)
     val semaphore = Semaphore(concurrency)
-    coroutineScope {
-      files
+    return coroutineScope {
+      files.distinctBy { it.uri }
         .map { file ->
           async(Dispatchers.IO) {
             semaphore.withPermit {
@@ -70,6 +70,7 @@ internal class MediaScanner(
           }
         }
         .awaitAll()
+        .count { it }
     }
   }
 
@@ -80,10 +81,10 @@ internal class MediaScanner(
       }
   }
 
-  private suspend fun scan(file: CachedDocumentFile) {
+  private suspend fun scan(file: CachedDocumentFile): Boolean {
     val parseResult = chapterParser.parse(file)
     val chapters = parseResult.chapters
-    if (chapters.isEmpty()) return
+    if (chapters.isEmpty()) return false
 
     val content = bookParser.parseAndStore(chapters, file, parseResult.firstChapterMetadata)
 
@@ -101,5 +102,6 @@ internal class MediaScanner(
       validateIntegrity(updated, chapters)
       contentRepo.put(updated)
     }
+    return true
   }
 }

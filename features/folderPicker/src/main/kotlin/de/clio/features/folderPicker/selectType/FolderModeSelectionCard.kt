@@ -26,7 +26,7 @@ import de.clio.core.strings.R as StringsR
 @Composable
 internal fun FolderModeSelectionCard(
   onFolderModeSelect: (FolderMode) -> Unit,
-  selectedFolderMode: FolderMode,
+  selectedFolderMode: FolderMode?,
 ) {
   Card(
     modifier = Modifier
@@ -47,7 +47,7 @@ internal fun FolderModeSelectionCard(
 
 @Composable
 private fun FolderModeColumn(
-  selectedFolderMode: FolderMode,
+  selectedFolderMode: FolderMode?,
   folderMode: FolderMode,
   selectFolder: () -> Unit,
 ) {

@@ -47,6 +47,7 @@ import de.clio.core.ui.GridCount
 import de.clio.features.bookOverview.di.BookOverviewScope
 import de.clio.navigation.Destination
 import de.clio.navigation.Navigator
+import de.clio.navigation.Origin
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.launch
@@ -376,6 +377,10 @@ class BookOverviewViewModel(
     navigator.goTo(Destination.Settings)
   }
 
+  fun onAddAudiobook() {
+    navigator.goTo(Destination.AddContent(Origin.Default))
+  }
+
   fun onBookClick(id: BookId) {
     if (selectedBookIds.isNotEmpty()) {
       toggleSelection(id)
@@ -386,6 +391,11 @@ class BookOverviewViewModel(
 
   fun onBookLongClick(id: BookId) {
     toggleSelection(id)
+  }
+
+  fun onResumeListening(id: BookId) {
+    playerController.play(id)
+    navigator.goTo(Destination.Playback(id))
   }
 
   private fun toggleSelection(id: BookId) {

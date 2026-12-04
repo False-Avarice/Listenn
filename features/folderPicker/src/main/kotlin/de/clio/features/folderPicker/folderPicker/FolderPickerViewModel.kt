@@ -15,8 +15,10 @@ import de.clio.navigation.Navigator
 import de.clio.navigation.Origin
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Inject
@@ -26,6 +28,7 @@ class FolderPickerViewModel(
   @KioskModeFeatureFlagQualifier
   private val kioskModeFeatureFlag: FeatureFlag<Boolean>,
 ) {
+  private val scope = MainScope()
 
   @Composable
   fun viewState(): FolderPickerViewState {
@@ -72,7 +75,7 @@ class FolderPickerViewModel(
   }
 
   fun removeFolder(item: FolderPickerViewState.Item) {
-    audiobookFolders.remove(item.id, item.folderType)
+    scope.launch { audiobookFolders.remove(item.id, item.folderType) }
   }
 
   private companion object {

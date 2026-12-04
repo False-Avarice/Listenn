@@ -26,6 +26,7 @@ internal fun PlaybackRow(
   playing: Boolean,
   isLocked: Boolean,
   isCustomBackground: Boolean,
+  showChapterNavigation: Boolean,
   rewindTimeInSeconds: Int,
   fastForwardTimeInSeconds: Int,
   onPlayClick: () -> Unit,
@@ -46,19 +47,18 @@ internal fun PlaybackRow(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceEvenly,
   ) {
-    // Previous Chapter
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      PlaybackIconButton(
-        imageVector = ClioIcons.SkipPrevious,
-        contentDescription = stringResource(id = R.string.playback_chapter_previous),
-        enabled = !isLocked,
-        tint = iconColor,
-        onClick = onSkipToPrevious,
-        size = 40.dp,
-      )
-      Spacer(modifier = Modifier.height(14.dp))
+    if (showChapterNavigation) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        PlaybackIconButton(
+          imageVector = ClioIcons.SkipPrevious,
+          contentDescription = stringResource(id = R.string.playback_chapter_previous),
+          enabled = !isLocked,
+          tint = iconColor,
+          onClick = onSkipToPrevious,
+          size = 40.dp,
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+      }
     }
 
     // Rewind
@@ -111,19 +111,18 @@ internal fun PlaybackRow(
       )
     }
 
-    // Next Chapter
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      PlaybackIconButton(
-        imageVector = ClioIcons.SkipNext,
-        contentDescription = stringResource(id = R.string.playback_chapter_next),
-        enabled = !isLocked,
-        tint = iconColor,
-        onClick = onSkipToNext,
-        size = 40.dp,
-      )
-      Spacer(modifier = Modifier.height(14.dp))
+    if (showChapterNavigation) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        PlaybackIconButton(
+          imageVector = ClioIcons.SkipNext,
+          contentDescription = stringResource(id = R.string.playback_chapter_next),
+          enabled = !isLocked,
+          tint = iconColor,
+          onClick = onSkipToNext,
+          size = 40.dp,
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+      }
     }
   }
 }

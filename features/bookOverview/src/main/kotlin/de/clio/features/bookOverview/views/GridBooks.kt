@@ -97,6 +97,8 @@ internal fun GridBooks(
   queueCount: Int = 0,
   contentPadding: PaddingValues = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
   currentBook: BookOverviewItemViewState? = null,
+  isPlaying: Boolean = false,
+  onResumeListening: (BookId) -> Unit = {},
   hideActiveBookInOverview: Boolean = true,
   initialCategory: BookOverviewCategory? = null,
   onCategorySelect: (BookOverviewCategory?) -> Unit = {},
@@ -122,7 +124,7 @@ internal fun GridBooks(
         PermissionBugCard(onPermissionBugCardClick)
       }
     }
-    val showNowPlaying = currentBook != null && !inSelectionMode && allBookIds.size > 1
+    val showNowPlaying = currentBook != null && !inSelectionMode && currentBook.id in allBookIds
     val playingBookId = if (showNowPlaying) currentBook.id else null
     val shouldFilterActive = playingBookId != null && hideActiveBookInOverview
 
@@ -167,6 +169,8 @@ internal fun GridBooks(
         NowPlayingSection(
           book = currentBook,
           onClick = { onBookClick(currentBook.id) },
+          isPlaying = isPlaying,
+          onResumeListening = { onResumeListening(currentBook.id) },
           modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp),
           actions = {
             HeaderActions(

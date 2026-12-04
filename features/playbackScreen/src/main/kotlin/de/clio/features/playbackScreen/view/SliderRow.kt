@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -20,13 +22,14 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.clio.core.ui.formatTime
@@ -35,6 +38,7 @@ import kotlin.time.Duration
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SliderRow(
+  label: String,
   duration: Duration,
   playedTime: Duration,
   isCustomBackground: Boolean,
@@ -65,28 +69,33 @@ internal fun SliderRow(
   val playbackAdjustedDuration = duration.atPlaybackSpeed(playbackSpeed)
   val trackHeight = if (isCompact) 6.dp else 10.dp
   val trackRadius = if (isCompact) 3.dp else 5.dp
-  val sliderHeight = if (isCompact) 18.dp else 22.dp
+  val sliderHeight = 32.dp
+  val canSeek = enabled && duration > Duration.ZERO
 
   Column(
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp),
   ) {
-    var localValue by remember { mutableFloatStateOf(0F) }
+    Text(text = label, style = MaterialTheme.typography.labelMedium, color = labelColor)
+    var localValue by remember { mutableStateOf<Float?>(null) }
     val interactionSource = remember { MutableInteractionSource() }
     val dragging by interactionSource.collectIsDraggedAsState()
 
-    val currentDisplayTime = if (dragging) {
-      duration * localValue.toDouble()
+    val pendingValue = localValue
+    val currentDisplayTime = if (dragging && pendingValue != null) {
+      duration * pendingValue.toDouble()
     } else {
       playedTime
     }
 
-    val sliderValue = if (dragging) {
-      localValue
-    } else {
+    val sliderValue = if (dragging && pendingValue != null) {
+      pendingValue
+    } else if (duration > Duration.ZERO) {
       (playedTime / duration).toFloat()
         .coerceIn(0F, 1F)
+    } else {
+      0F
     }
 
     Box(
@@ -129,26 +138,34 @@ internal fun SliderRow(
         )
       }
 
-      // The actual slider on top, with transparent tracks and NO thumb
+      // The custom fill is drawn below the interactive slider.
       Slider(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         interactionSource = interactionSource,
-        enabled = enabled,
+        enabled = canSeek,
         value = sliderValue,
         onValueChange = {
           localValue = it
         },
         onValueChangeFinished = {
-          onSeek(duration * localValue.toDouble())
+          localValue?.let { onSeek(duration * it.toDouble()) }
+          localValue = null
         },
         colors = SliderDefaults.colors(
           activeTrackColor = Color.Transparent,
           inactiveTrackColor = Color.Transparent,
           disabledActiveTrackColor = Color.Transparent,
           disabledInactiveTrackColor = Color.Transparent,
-          thumbColor = Color.Transparent, // Make default thumb transparent
+          thumbColor = Color.Transparent,
         ),
-        thumb = {}, // Remove the thumb entirely
+        thumb = {
+          Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+            Box(
+              Modifier.size(if (dragging) 16.dp else 12.dp)
+                .background(activeProgressColor.copy(alpha = if (canSeek) 1f else 0.38f), CircleShape),
+            )
+          }
+        },
       )
     }
 

@@ -7,12 +7,13 @@ import kotlinx.coroutines.flow.Flow
 public interface AudiobookFolders {
   public fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>>
 
-  public fun add(
+  /** Persists access to a source and returns whether it was newly registered. */
+  public suspend fun add(
     uri: Uri,
     type: FolderType,
-  )
+  ): Boolean
 
-  public fun remove(
+  public suspend fun remove(
     uri: Uri,
     folderType: FolderType,
   )

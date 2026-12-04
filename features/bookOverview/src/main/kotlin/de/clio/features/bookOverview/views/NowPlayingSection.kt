@@ -16,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +50,8 @@ import de.clio.core.ui.R as UiR
 internal fun NowPlayingSection(
   book: BookOverviewItemViewState,
   onClick: () -> Unit,
+  isPlaying: Boolean,
+  onResumeListening: () -> Unit,
   modifier: Modifier = Modifier,
   actions: (@Composable () -> Unit)? = null,
 ) {
@@ -111,18 +114,18 @@ internal fun NowPlayingSection(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(horizontal = 12.dp, vertical = 12.dp),
+          .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Box(
           modifier = Modifier
-            .size(72.dp)
+            .size(80.dp)
             .clip(MaterialTheme.shapes.small),
           contentAlignment = Alignment.Center,
         ) {
           AsyncImage(
             model = book.cover,
-            contentDescription = book.name,
+            contentDescription = null,
             modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Crop,
             fallback = painterResource(id = UiR.drawable.album_art),
@@ -140,7 +143,7 @@ internal fun NowPlayingSection(
             text = book.name,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
           )
           val subtitle = buildString {
@@ -165,10 +168,15 @@ internal fun NowPlayingSection(
             progress = book.progress,
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-            modifier = Modifier
-              .fillMaxWidth()
-              .height(4.dp),
+            modifier = Modifier.fillMaxWidth().height(4.dp),
           )
+          TextButton(onClick = onResumeListening) {
+            Text(
+              stringResource(
+                if (isPlaying) StringsR.string.library_now_playing_open_player else StringsR.string.library_now_playing_resume,
+              ),
+            )
+          }
         }
       }
     }

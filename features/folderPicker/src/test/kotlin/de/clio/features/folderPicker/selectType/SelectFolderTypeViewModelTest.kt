@@ -31,10 +31,11 @@ class SelectFolderTypeViewModelTest {
       newFolder("audiobooks/SecondBook")
       newFile("audiobooks/SecondBook/1.mp3")
       newFile("audiobooks/SecondBook/2.mp3")
+      newFile("audiobooks/notes.txt")
+      newFolder("audiobooks/empty")
     }
     val viewModel = SelectFolderTypeViewModel(
       dispatcherProvider = DispatcherProvider(coroutineContext, coroutineContext, coroutineContext),
-      audiobookFolders = mockk(),
       navigator = mockk(),
       documentFileFactory = FileBasedDocumentFactory,
       uri = audiobookFolder.toUri(),
@@ -68,16 +69,33 @@ class SelectFolderTypeViewModelTest {
 
       viewModel.setFolderMode(FolderMode.SingleBook)
 
-      expectItem(
-        FolderMode.SingleBook,
-        SelectFolderTypeViewState.Book("FirstBook", 1),
-        SelectFolderTypeViewState.Book("SecondBook", 2),
-      )
+      expectItem(FolderMode.SingleBook)
 
       expectItem(
         FolderMode.SingleBook,
         SelectFolderTypeViewState.Book("audiobooks", 3),
       )
+    }
+  }
+
+  @Test
+  fun `empty single book cannot be imported`() = runTest {
+    val folder = temporaryFolder.newFolder("empty")
+    val viewModel = SelectFolderTypeViewModel(
+      dispatcherProvider = DispatcherProvider(coroutineContext, coroutineContext, coroutineContext),
+      navigator = mockk(),
+      documentFileFactory = FileBasedDocumentFactory,
+      uri = folder.toUri(),
+      documentFile = DocumentFile.fromFile(folder),
+      origin = Origin.Onboarding,
+    )
+    viewModel.setFolderMode(FolderMode.SingleBook)
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) { viewModel.viewState() }.test {
+      assertEquals(true, awaitItem().loading)
+      val preview = awaitItem()
+      assertEquals(true, preview.noBooksDetected)
+      assertEquals(false, preview.addButtonVisible)
     }
   }
 }

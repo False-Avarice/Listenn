@@ -129,6 +129,12 @@ class PlayerController(
     controller.play()
   }
 
+  fun play(bookId: BookId) = executeAfterPrepare(
+    selectBook = bookId,
+  ) { controller ->
+    controller.play()
+  }
+
   fun playPause() = executeAfterPrepare { controller ->
     if (controller.playWhenReady) {
       controller.pause()
@@ -306,9 +312,13 @@ class PlayerController(
     }
   }
 
-  private inline fun executeAfterPrepare(crossinline action: suspend (MediaController) -> Unit) {
+  private inline fun executeAfterPrepare(
+    selectBook: BookId? = null,
+    crossinline action: suspend (MediaController) -> Unit,
+  ) {
     scope.launch {
       val controller = awaitConnect() ?: return@launch
+      if (selectBook != null) currentBookStoreId.updateData { selectBook }
       if (maybePrepare(controller)) {
         action(controller)
       }

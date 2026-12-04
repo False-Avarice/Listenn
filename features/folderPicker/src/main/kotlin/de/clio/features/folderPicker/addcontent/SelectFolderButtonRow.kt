@@ -19,7 +19,10 @@ import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.folderPicker.folderPicker.FileTypeSelection
 
 @Composable
-internal fun SelectFolderButtonRow(onAdd: (FileTypeSelection, Uri) -> Unit) {
+internal fun SelectFolderButtonRow(
+  onAdd: (FileTypeSelection, Uri) -> Unit,
+  onPickerUnavailable: () -> Unit,
+) {
   Row(
     Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.Center,
@@ -46,6 +49,7 @@ internal fun SelectFolderButtonRow(onAdd: (FileTypeSelection, Uri) -> Unit) {
           documentTreeLauncher.launch(null)
         } catch (e: ActivityNotFoundException) {
           Logger.w(e, "Could not add folder")
+          onPickerUnavailable()
         }
       },
     )
@@ -55,9 +59,10 @@ internal fun SelectFolderButtonRow(onAdd: (FileTypeSelection, Uri) -> Unit) {
       text = stringResource(id = R.string.folder_add_type_file),
       onClick = {
         try {
-          openDocumentLauncher.launch(arrayOf("*/*"))
+          openDocumentLauncher.launch(arrayOf("audio/*", "application/octet-stream", "video/mp4", "video/webm", "video/x-matroska"))
         } catch (e: ActivityNotFoundException) {
           Logger.w(e, "Could not add file")
+          onPickerUnavailable()
         }
       },
     )

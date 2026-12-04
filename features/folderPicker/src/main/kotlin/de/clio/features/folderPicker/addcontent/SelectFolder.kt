@@ -11,6 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -31,6 +35,7 @@ internal fun SelectFolder(
   origin: Origin,
   modifier: Modifier = Modifier,
 ) {
+  var pickerUnavailable by remember { mutableStateOf(false) }
   Scaffold(
     modifier = modifier,
     topBar = {
@@ -70,7 +75,17 @@ internal fun SelectFolder(
             style = MaterialTheme.typography.bodyLarge,
           )
           Spacer(modifier = Modifier.size(24.dp))
-          SelectFolderButtonRow(onAdd)
+          SelectFolderButtonRow(
+            onAdd = onAdd,
+            onPickerUnavailable = { pickerUnavailable = true },
+          )
+          if (pickerUnavailable) {
+            Text(
+              text = stringResource(StringsR.string.folder_import_picker_unavailable),
+              modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
         }
       }
     },
