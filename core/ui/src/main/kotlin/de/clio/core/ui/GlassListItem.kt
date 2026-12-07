@@ -22,7 +22,7 @@ fun GlassListItem(
   headlineContent: @Composable () -> Unit,
 ) {
   ListItem(
-    headlineContent = headlineContent,
+    content = headlineContent,
     modifier = modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp, vertical = 3.dp)
