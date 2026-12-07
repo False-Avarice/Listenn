@@ -1,6 +1,5 @@
 package de.clio.features.bookOverview.views
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -25,9 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import de.clio.core.ui.FrostedArtwork
 import de.clio.core.ui.PlayButton
-import de.clio.core.ui.glassSurface
+import de.clio.core.ui.coverGlassSurface
 import de.clio.features.bookOverview.overview.BookOverviewItemViewState
 import de.clio.core.strings.R as StringsR
 import de.clio.core.ui.R as UiR
@@ -42,7 +39,6 @@ internal fun NowPlayingSection(
   actions: (@Composable () -> Unit)? = null,
 ) {
   val progress = book.progress.takeUnless { it.isNaN() }?.coerceIn(0f, 1f) ?: 0f
-  val glassTint = MaterialTheme.colorScheme.surfaceContainerLow
   val shape = MaterialTheme.shapes.large
 
   Column(
@@ -72,93 +68,81 @@ internal fun NowPlayingSection(
       contentColor = MaterialTheme.colorScheme.onSurface,
       modifier = Modifier
         .fillMaxWidth()
-        .glassSurface(shape = shape, tint = glassTint, elevation = 5.dp),
+        .coverGlassSurface(cover = book.cover, shape = shape, elevation = 5.dp),
     ) {
-      Box {
-        book.cover?.let { cover ->
-          FrostedArtwork(cover = cover, modifier = Modifier.matchParentSize(), radius = 30.dp)
-          Box(
-            modifier = Modifier.matchParentSize().background(
-              Brush.verticalGradient(
-                listOf(glassTint.copy(alpha = 0.87f), glassTint.copy(alpha = 0.95f)),
-              ),
-            ),
-          )
-        }
-        Column(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          Box(
+            modifier = Modifier
+              .size(72.dp)
+              .clip(MaterialTheme.shapes.small),
+            contentAlignment = Alignment.Center,
           ) {
-            Box(
-              modifier = Modifier
-                .size(72.dp)
-                .clip(MaterialTheme.shapes.small),
-              contentAlignment = Alignment.Center,
-            ) {
-              AsyncImage(
-                model = book.cover,
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-                fallback = painterResource(id = UiR.drawable.album_art),
-                error = painterResource(id = UiR.drawable.album_art),
-              )
-            }
+            AsyncImage(
+              model = book.cover,
+              contentDescription = null,
+              modifier = Modifier.matchParentSize(),
+              contentScale = ContentScale.Crop,
+              fallback = painterResource(id = UiR.drawable.album_art),
+              error = painterResource(id = UiR.drawable.album_art),
+            )
+          }
 
-            Column(
-              modifier = Modifier.weight(1f),
-              verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+          Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            Text(
+              text = book.name,
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle = listOfNotNull(
+              book.author?.takeIf { it.isNotBlank() },
+              book.remainingTime.takeIf { it.isNotEmpty() },
+            ).joinToString(" • ")
+            if (subtitle.isNotEmpty()) {
               Text(
-                text = book.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
-              val subtitle = listOfNotNull(
-                book.author?.takeIf { it.isNotBlank() },
-                book.remainingTime.takeIf { it.isNotEmpty() },
-              ).joinToString(" • ")
-              if (subtitle.isNotEmpty()) {
-                Text(
-                  text = subtitle,
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
             }
-
-            PlayButton(playing = isPlaying, fabSize = 48.dp, iconSize = 24.dp, onPlayClick = onPlayPause)
           }
 
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-          ) {
-            BookProgressIndicator(
-              progress = progress,
-              color = MaterialTheme.colorScheme.primary,
-              trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-              modifier = Modifier.weight(1f).height(6.dp),
-              showTrackWhenEmpty = true,
-            )
-            Text(
-              text = "${(progress * 100).toInt()}%",
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+          PlayButton(playing = isPlaying, fabSize = 48.dp, iconSize = 24.dp, onPlayClick = onPlayPause)
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          BookProgressIndicator(
+            progress = progress,
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+            modifier = Modifier.weight(1f).height(6.dp),
+            showTrackWhenEmpty = true,
+          )
+          Text(
+            text = "${(progress * 100).toInt()}%",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }

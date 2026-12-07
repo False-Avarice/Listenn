@@ -12,15 +12,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.datastore.core.DataStore
@@ -32,8 +28,11 @@ import de.clio.app.navigation.NavEntryResolver
 import de.clio.app.navigation.StartDestinationProvider
 import de.clio.core.analytics.api.Analytics
 import de.clio.core.common.rootGraphAs
+import de.clio.core.data.BookId
 import de.clio.core.data.ThemeColor
 import de.clio.core.data.ThemeMode
+import de.clio.core.data.repo.BookContentRepo
+import de.clio.core.data.store.CurrentBookStore
 import de.clio.core.data.store.ThemeColorStore
 import de.clio.core.data.store.ThemeModeStore
 import de.clio.core.logging.api.Logger
@@ -41,6 +40,7 @@ import de.clio.core.scanner.MediaScanTrigger
 import de.clio.core.ui.ListennTheme
 import de.clio.core.ui.LocalAppReady
 import de.clio.core.ui.LocalSharedTransitionScope
+import de.clio.core.ui.rememberCoverPalette
 import de.clio.core.ui.usesDarkGlass
 import de.clio.features.review.ReviewFeature
 import de.clio.navigation.Destination
@@ -49,6 +49,11 @@ import de.clio.navigation.Navigator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 @ContributesTo(AppScope::class)
 interface MainActivityGraph {
@@ -78,11 +83,18 @@ class MainActivity : AppCompatActivity() {
   private lateinit var themeColorStore: DataStore<ThemeColor>
 
   @Inject
+  @CurrentBookStore
+  private lateinit var currentBookStore: DataStore<BookId?>
+
+  @Inject
+  private lateinit var bookContentRepo: BookContentRepo
+
+  @Inject
   private lateinit var mediaScanTrigger: MediaScanTrigger
 
   private var isAppReady = false
 
-  @OptIn(ExperimentalSharedTransitionApi::class)
+  @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalCoroutinesApi::class)
   override fun onCreate(savedInstanceState: Bundle?) {
     rootGraphAs<MainActivityGraph>().inject(this)
     super.onCreate(savedInstanceState)
@@ -114,8 +126,10 @@ class MainActivity : AppCompatActivity() {
     )
 
     setContent {
+      val startDestinations = remember(intent) { startDestinationProvider(intent).toTypedArray() }
+
       @Suppress("UNCHECKED_CAST")
-      val backStack = rememberNavBackStack(*startDestinationProvider(intent).toTypedArray()) as MutableList<Destination.Compose>
+      val backStack = rememberNavBackStack(*startDestinations) as MutableList<Destination.Compose>
       LaunchedEffect(backStack.last()) {
         analytics.screenView(backStack.last().trackingName)
       }
@@ -124,6 +138,16 @@ class MainActivity : AppCompatActivity() {
       val themeColor = themeColorStore.data.collectAsState(initial = null).value
         ?: return@setContent
       val isDarkTheme = usesDarkGlass(themeMode, themeColor)
+      val currentCoverFlow = remember {
+        currentBookStore.data.flatMapLatest { bookId ->
+          if (bookId == null) {
+            flowOf(null)
+          } else {
+            bookContentRepo.flow(bookId).map { book -> book?.takeIf { it.isActive }?.coverUrl }
+          }
+        }.distinctUntilChanged()
+      }
+      val currentCover = currentCoverFlow.collectAsState(initial = null).value
 
       DisposableEffect(isDarkTheme) {
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
@@ -150,104 +174,100 @@ class MainActivity : AppCompatActivity() {
       ListennTheme(
         themeMode = themeMode,
         themeColor = themeColor,
+        backdropPalette = rememberCoverPalette(currentCover),
       ) {
-        Surface(
-          modifier = Modifier.fillMaxSize(),
-          color = MaterialTheme.colorScheme.background,
-        ) {
-          val bottomSheetStrategy = remember { BottomSheetSceneStrategy<Destination.Compose>() }
-          val dialogStrategy = remember { DialogSceneStrategy<Destination.Compose>() }
+        val bottomSheetStrategy = remember { BottomSheetSceneStrategy<Destination.Compose>() }
+        val dialogStrategy = remember { DialogSceneStrategy<Destination.Compose>() }
 
-          SharedTransitionLayout {
-            CompositionLocalProvider(
-              LocalSharedTransitionScope provides this,
-              LocalAppReady provides { isAppReady = true },
-            ) {
-              NavDisplay(
-                backStack = backStack,
-                sceneStrategies = listOf(bottomSheetStrategy, dialogStrategy),
-                transitionSpec = {
-                  if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
-                    BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
-                  } else {
-                    PageEnterTransition togetherWith PageExitTransition
-                  }
-                },
-                popTransitionSpec = {
-                  if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
-                    BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
-                  } else {
-                    PageEnterTransition togetherWith PageExitTransition
-                  }
-                },
-                predictivePopTransitionSpec = {
-                  if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
-                    BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
-                  } else {
-                    PageEnterTransition togetherWith PageExitTransition
-                  }
-                },
+        SharedTransitionLayout {
+          CompositionLocalProvider(
+            LocalSharedTransitionScope provides this,
+            LocalAppReady provides { isAppReady = true },
+          ) {
+            NavDisplay(
+              backStack = backStack,
+              sceneStrategies = listOf(bottomSheetStrategy, dialogStrategy),
+              transitionSpec = {
+                if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
+                  BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
+                } else {
+                  PageEnterTransition togetherWith PageExitTransition
+                }
+              },
+              popTransitionSpec = {
+                if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
+                  BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
+                } else {
+                  PageEnterTransition togetherWith PageExitTransition
+                }
+              },
+              predictivePopTransitionSpec = {
+                if (isBookOverviewPlaybackTransition(initialState.destination(), targetState.destination())) {
+                  BookOverviewPlaybackEnterTransition togetherWith BookOverviewPlaybackExitTransition
+                } else {
+                  PageEnterTransition togetherWith PageExitTransition
+                }
+              },
 
-                onBack = {
-                  if (backStack.size > 1) {
-                    backStack.removeLastOrNull()
-                  }
-                },
-                entryProvider = { key ->
-                  navEntryResolver.create(key)
-                },
-              )
-            }
+              onBack = {
+                if (backStack.size > 1) {
+                  backStack.removeLastOrNull()
+                }
+              },
+              entryProvider = { key ->
+                navEntryResolver.create(key)
+              },
+            )
           }
+        }
 
-          LaunchedEffect(navigator) {
-            navigator.navigationCommands.collect { command ->
-              when (command) {
-                is NavigationCommand.GoTo -> {
-                  when (val destination = command.destination) {
-                    is Destination.Compose -> {
-                      backStack += destination
-                    }
-                    is Destination.Activity -> {
-                      startActivity(destination.intent)
-                    }
-                    Destination.BatteryOptimization -> {
-                      toBatteryOptimizations()
-                    }
-                    is Destination.Website -> {
-                      try {
-                        startActivity(Intent(Intent.ACTION_VIEW, destination.url.toUri()))
-                      } catch (exception: ActivityNotFoundException) {
-                        Logger.w(exception)
-                      }
+        LaunchedEffect(navigator) {
+          navigator.navigationCommands.collect { command ->
+            when (command) {
+              is NavigationCommand.GoTo -> {
+                when (val destination = command.destination) {
+                  is Destination.Compose -> {
+                    backStack += destination
+                  }
+                  is Destination.Activity -> {
+                    startActivity(destination.intent)
+                  }
+                  Destination.BatteryOptimization -> {
+                    toBatteryOptimizations()
+                  }
+                  is Destination.Website -> {
+                    try {
+                      startActivity(Intent(Intent.ACTION_VIEW, destination.url.toUri()))
+                    } catch (exception: ActivityNotFoundException) {
+                      Logger.w(exception)
                     }
                   }
                 }
-                NavigationCommand.GoBack -> {
-                  if (backStack.size > 1) {
-                    backStack.removeLastOrNull()
-                  }
+              }
+              NavigationCommand.GoBack -> {
+                if (backStack.size > 1) {
+                  backStack.removeLastOrNull()
                 }
-                NavigationCommand.MinimizeApp -> {
-                  moveTaskToBack(true)
-                }
-                is NavigationCommand.SetRoot -> {
-                  backStack.clear()
-                  backStack.add(command.root)
-                }
-                is NavigationCommand.Replace -> {
-                  if (backStack.isNotEmpty()) {
-                    backStack[backStack.lastIndex] = command.destination
-                  } else {
-                    backStack += command.destination
-                  }
+              }
+              NavigationCommand.MinimizeApp -> {
+                moveTaskToBack(true)
+              }
+              is NavigationCommand.SetRoot -> {
+                backStack.clear()
+                backStack.add(command.root)
+              }
+              is NavigationCommand.Replace -> {
+                if (backStack.isNotEmpty()) {
+                  backStack[backStack.lastIndex] = command.destination
+                } else {
+                  backStack += command.destination
                 }
               }
             }
           }
-
-          ReviewFeature()
         }
+
+        ReviewFeature()
       }
     }
   }

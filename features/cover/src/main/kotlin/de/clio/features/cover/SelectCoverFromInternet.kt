@@ -13,7 +13,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import de.clio.core.common.rootGraphAs
 import de.clio.core.data.BookId
 import de.clio.core.ui.ListennTheme
-import de.clio.core.ui.glassBackdrop
 import de.clio.features.cover.api.SearchResponse
 import de.clio.navigation.Destination
 import de.clio.navigation.NavEntryProvider
@@ -70,7 +69,7 @@ private fun SelectCoverFromInternet(
   onRetry: () -> Unit,
   onQueryChange: (String) -> Unit,
 ) {
-  Box(Modifier.fillMaxSize().glassBackdrop()) {
+  Box(Modifier.fillMaxSize()) {
     CoverContents(
       viewState = viewState,
       onCoverClick = onCoverClick,

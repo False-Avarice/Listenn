@@ -37,7 +37,7 @@ import de.clio.core.data.BookContent
 import de.clio.core.data.BookId
 import de.clio.core.ui.GlassScaffold
 import de.clio.core.ui.GlassTopBar
-import de.clio.core.ui.glassSurface
+import de.clio.core.ui.coverGlassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.navigation.Destination
 import de.clio.navigation.NavEntryProvider
@@ -163,7 +163,7 @@ private fun BookDetailsContent(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .glassSurface()
+        .coverGlassSurface(cover = book.coverUrl, shape = MaterialTheme.shapes.large)
         .padding(18.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

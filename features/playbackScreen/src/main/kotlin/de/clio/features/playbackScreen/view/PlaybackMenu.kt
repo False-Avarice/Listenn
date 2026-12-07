@@ -50,12 +50,12 @@ internal fun PlaybackMenu(
   val dismissMenu = { expanded = false }
   Box {
     PlaybackIconButton(
-      imageVector = ClioIcons.Menu,
+      imageVector = if (expanded) ClioIcons.Close else ClioIcons.Menu,
       tint = tint,
       contentDescription = stringResource(
         if (viewState.isLocked) R.string.playback_menu_locked else R.string.playback_menu,
       ),
-      onClick = { expanded = true },
+      onClick = { expanded = !expanded },
     )
     GlassDropdownMenu(
       expanded = expanded,

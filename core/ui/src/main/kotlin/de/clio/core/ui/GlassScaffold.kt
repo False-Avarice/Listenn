@@ -33,7 +33,7 @@ fun GlassScaffold(
   content: @Composable (PaddingValues) -> Unit,
 ) {
   Scaffold(
-    modifier = modifier.glassBackdrop(),
+    modifier = modifier,
     topBar = topBar,
     bottomBar = bottomBar,
     snackbarHost = snackbarHost,

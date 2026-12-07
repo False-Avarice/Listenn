@@ -1,5 +1,7 @@
 ﻿package de.clio.features.playbackScreen.view
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -32,12 +34,14 @@ internal fun PlaybackIconButton(
     contentColor = tint,
   ) {
     Box(contentAlignment = Alignment.Center) {
-      Icon(
-        imageVector = imageVector,
-        contentDescription = contentDescription,
-        tint = tint.copy(alpha = if (enabled) 1f else 0.38f),
-        modifier = Modifier.size(24.dp),
-      )
+      Crossfade(imageVector, animationSpec = tween(180), label = "Player control icon") { icon ->
+        Icon(
+          imageVector = icon,
+          contentDescription = if (icon == imageVector) contentDescription else null,
+          tint = tint.copy(alpha = if (enabled) 1f else 0.38f),
+          modifier = Modifier.size(24.dp),
+        )
+      }
     }
   }
 }

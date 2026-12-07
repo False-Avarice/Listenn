@@ -62,7 +62,8 @@ import coil.compose.AsyncImage
 import de.clio.core.data.BookId
 import de.clio.core.data.BookSortOrder
 import de.clio.core.ui.CoverAspectRatioCache
-import de.clio.core.ui.glassSurface
+import de.clio.core.ui.GlassDropdownMenu
+import de.clio.core.ui.coverGlassSurface
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.core.ui.sharedCoverElementModifier
 import de.clio.features.bookOverview.bottomSheet.BottomSheetItem
@@ -256,12 +257,7 @@ internal fun GridBook(
   Column(
     modifier = modifier
       .fillMaxWidth()
-      .glassSurface(
-        shape = cardShape,
-        tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        opacity = 0.42f,
-        selected = isSelected,
-      )
+      .coverGlassSurface(cover = book.cover, shape = cardShape, selected = isSelected)
       .combinedClickable(
         onClick = {
           onBookClick(book.id)
@@ -405,7 +401,7 @@ internal fun GridBook(
             }
           }
 
-          SmoothDropdownMenu(
+          GlassDropdownMenu(
             expanded = menuExpanded && selectedBookId == book.id && menuItems.isNotEmpty(),
             onDismissRequest = { menuExpanded = false },
           ) {

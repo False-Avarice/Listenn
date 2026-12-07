@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,13 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.clio.core.data.BookId
-import de.clio.core.ui.GlassCard
+import de.clio.core.ui.coverGlassSurface
 import de.clio.core.strings.R as StringsR
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun BookCard(
   bookId: BookId,
+  cover: String?,
   onBookClick: (BookId) -> Unit,
   modifier: Modifier = Modifier,
   onBookLongClick: ((BookId) -> Unit)? = null,
@@ -38,26 +40,19 @@ internal fun BookCard(
   clickable: Boolean = true,
   content: @Composable () -> Unit,
 ) {
-  val shape = MaterialTheme.shapes.medium
-  val tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
+  val surface = modifier
+    .fillMaxWidth()
+    .coverGlassSurface(cover = cover, selected = isSelected)
   val cardModifier = if (clickable) {
-    modifier
-      .fillMaxWidth()
-      .clip(shape)
-      .combinedClickable(
-        onClick = { onBookClick(bookId) },
-        onLongClick = onBookLongClick?.let { { it(bookId) } },
-      )
+    surface.combinedClickable(
+      onClick = { onBookClick(bookId) },
+      onLongClick = onBookLongClick?.let { { it(bookId) } },
+    )
   } else {
-    modifier.fillMaxWidth()
+    surface
   }
 
-  GlassCard(
-    shape = shape,
-    tint = tint,
-    selected = isSelected,
-    modifier = cardModifier,
-  ) {
+  Column(modifier = cardModifier) {
     content()
   }
 }

@@ -7,25 +7,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
-import androidx.palette.graphics.Palette
-import coil.imageLoader
-import coil.request.ImageRequest
 import de.clio.core.data.PlaybackBackgroundStyle
 import de.clio.core.ui.FrostedArtwork
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import de.clio.core.ui.rememberCoverPalette
 
 private val PlayerBackdrop = Color(0xFF0B101C)
 
@@ -55,13 +45,18 @@ internal fun PlaybackBackground(
             else -> 0.65f
           }
 
+          val palette = if (style == PlaybackBackgroundStyle.DimmedCover) null else rememberCoverPalette(cover)
+          val top by animateColorAsState(palette?.let { lerp(PlayerBackdrop, it.accent, 0.24f) } ?: PlayerBackdrop, tween(420))
+          val middle by animateColorAsState(palette?.let { lerp(PlayerBackdrop, it.highlight, 0.14f) } ?: PlayerBackdrop, tween(420))
+          val bottom by animateColorAsState(palette?.let { lerp(PlayerBackdrop, it.shade, 0.32f) } ?: PlayerBackdrop, tween(420))
+
           FrostedArtwork(cover = cover, modifier = Modifier.matchParentSize(), radius = radius)
           Box(
             modifier = Modifier.matchParentSize().background(
               Brush.verticalGradient(
-                0f to PlayerBackdrop.copy(alpha = maxOf(0.78f, tint)),
-                0.42f to PlayerBackdrop.copy(alpha = tint),
-                1f to PlayerBackdrop.copy(alpha = maxOf(0.86f, tint)),
+                0f to top.copy(alpha = maxOf(0.78f, tint)),
+                0.42f to middle.copy(alpha = tint),
+                1f to bottom.copy(alpha = maxOf(0.86f, tint)),
               ),
             ),
           )
@@ -80,21 +75,17 @@ private fun PaletteBackdrop(
   cover: String?,
   radial: Boolean,
 ) {
-  val context = LocalContext.current
-  var colors by remember(cover) { mutableStateOf(emptyList<Color>()) }
-  LaunchedEffect(cover) {
-    if (cover == null) return@LaunchedEffect
-    val request = ImageRequest.Builder(context).data(cover).size(96, 96).allowHardware(false).build()
-    val drawable = context.imageLoader.execute(request).drawable ?: return@LaunchedEffect
-    colors = withContext(Dispatchers.Default) {
-      val palette = Palette.from(drawable.toBitmap()).generate()
-      listOfNotNull(palette.vibrantSwatch, palette.mutedSwatch, palette.darkVibrantSwatch)
-        .sortedByDescending { it.population }
-        .map { PlayerBackdrop.copy(alpha = 0.72f).compositeOver(Color(it.rgb)) }
-    }
-  }
-  val start by animateColorAsState(colors.getOrElse(0) { PlayerBackdrop }, tween(450), label = "Artwork highlight")
-  val end by animateColorAsState(colors.getOrElse(1) { PlayerBackdrop }, tween(450), label = "Artwork shadow")
+  val palette = rememberCoverPalette(cover)
+  val start by animateColorAsState(
+    palette?.let { lerp(PlayerBackdrop, it.highlight, 0.28f) } ?: PlayerBackdrop,
+    tween(450),
+    label = "Artwork highlight",
+  )
+  val end by animateColorAsState(
+    palette?.let { lerp(PlayerBackdrop, it.accent, 0.24f) } ?: PlayerBackdrop,
+    tween(450),
+    label = "Artwork shadow",
+  )
   val gradient = if (radial) {
     Brush.radialGradient(listOf(start, end, PlayerBackdrop))
   } else {

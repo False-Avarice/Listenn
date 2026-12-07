@@ -1,6 +1,7 @@
 package de.clio.core.ui
 
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -48,33 +50,66 @@ import coil.request.ImageRequest
 import coil.size.Precision
 
 @Composable
-fun Modifier.glassBackdrop(): Modifier {
+internal fun Modifier.glassBackdrop(palette: CoverPalette?): Modifier {
   val colors = MaterialTheme.colorScheme
-  val base = colors.background
   val isDark = colors.onSurface.luminance() > colors.surface.luminance()
-  val firstTint = colors.primary.copy(alpha = if (isDark) 0.24f else 0.14f)
-  val secondTint = colors.tertiary.copy(alpha = if (isDark) 0.18f else 0.11f)
+  val base by animateColorAsState(
+    targetValue = palette?.let { lerp(colors.background, it.shade, if (isDark) 0.16f else 0.10f) } ?: colors.background,
+    animationSpec = tween(420),
+  )
+  val highlight by animateColorAsState(
+    targetValue = (palette?.highlight ?: colors.primary).copy(alpha = if (isDark) 0.34f else 0.23f),
+    animationSpec = tween(420),
+  )
+  val accent by animateColorAsState(
+    targetValue = (palette?.accent ?: colors.tertiary).copy(alpha = if (isDark) 0.30f else 0.20f),
+    animationSpec = tween(420),
+  )
 
   return drawWithCache {
-    val firstGlow = Brush.radialGradient(
-      colors = listOf(firstTint, Color.Transparent),
-      center = Offset(size.width * 0.17f, size.height * 0.15f),
-      radius = size.maxDimension * 0.60f,
+    val upperGlow = Brush.radialGradient(
+      colors = listOf(highlight, highlight.copy(alpha = highlight.alpha * 0.45f), highlight.copy(alpha = 0f)),
+      center = Offset(size.width * 0.12f, size.height * 0.16f),
+      radius = (size.maxDimension * 0.72f).coerceAtLeast(1f),
     )
-    val secondGlow = Brush.radialGradient(
-      colors = listOf(secondTint, Color.Transparent),
-      center = Offset(size.width * 0.94f, size.height * 0.84f),
-      radius = size.maxDimension * 0.65f,
+    val lowerGlow = Brush.radialGradient(
+      colors = listOf(accent, accent.copy(alpha = accent.alpha * 0.45f), accent.copy(alpha = 0f)),
+      center = Offset(size.width * 0.92f, size.height * 0.85f),
+      radius = (size.maxDimension * 0.74f).coerceAtLeast(1f),
     )
-
     onDrawBehind {
       drawRect(base)
-      if (size.minDimension > 0f && base != Color.Black) {
-        drawRect(firstGlow)
-        drawRect(secondGlow)
+      if (palette != null || colors.background != Color.Black) {
+        drawRect(upperGlow)
+        drawRect(lowerGlow)
       }
     }
   }
+}
+
+@Composable
+fun Modifier.coverGlassSurface(
+  cover: String?,
+  shape: Shape = MaterialTheme.shapes.medium,
+  selected: Boolean = false,
+  elevation: Dp = 0.dp,
+): Modifier {
+  val colors = MaterialTheme.colorScheme
+  val palette = rememberCoverPalette(cover)
+  val tint = if (selected) colors.primaryContainer else colors.surfaceContainer
+  val start = palette?.let { lerp(tint, it.highlight, 0.30f) } ?: tint
+  val middle = palette?.let { lerp(tint, it.accent, 0.21f) } ?: tint
+  val end = palette?.let { lerp(tint, it.shade, 0.26f) } ?: tint
+  val gradient = remember(palette, start, middle, end) {
+    palette?.let { Brush.linearGradient(listOf(start, middle, end)) }
+  }
+  return glassSurface(
+    shape = shape,
+    tint = tint,
+    selected = selected,
+    elevation = elevation,
+    gradient = gradient,
+  )
 }
 
 @Composable
@@ -85,6 +120,7 @@ fun Modifier.glassSurface(
   elevation: Dp = 0.dp,
   selected: Boolean = false,
   lightForeground: Boolean = MaterialTheme.colorScheme.onSurface.luminance() > MaterialTheme.colorScheme.surface.luminance(),
+  gradient: Brush? = null,
 ): Modifier {
   val rim = if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = if (lightForeground) 0.34f else 0.94f)
   val shade = if (lightForeground) Color.White.copy(alpha = 0.085f) else Color.White.copy(alpha = 0.49f)
@@ -94,7 +130,9 @@ fun Modifier.glassSurface(
 
   return shadow(elevation, shape, clip = false)
     .clip(shape)
-    .background(tint.copy(alpha = tint.alpha * opacity))
+    .then(
+      if (gradient == null) Modifier.background(tint.copy(alpha = tint.alpha * opacity)) else Modifier.background(gradient),
+    )
     .background(reflection)
     .border(if (selected) 1.5.dp else 1.dp, border, shape)
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.clio.core.ui.GlassDropdownMenu
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.core.strings.R as StringsR
 
@@ -33,7 +34,7 @@ internal fun GridColumnsIcon(
       )
     }
 
-    SmoothDropdownMenu(
+    GlassDropdownMenu(
       expanded = expanded,
       onDismissRequest = { expanded = false },
     ) {

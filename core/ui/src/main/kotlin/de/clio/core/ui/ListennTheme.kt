@@ -3,15 +3,18 @@ package de.clio.core.ui
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
@@ -64,8 +67,10 @@ fun usesDarkGlass(
 
 @Composable
 fun ListennTheme(
+  modifier: Modifier = Modifier,
   themeMode: ThemeMode = ThemeMode.DynamicDark,
   themeColor: ThemeColor = ThemeColor(),
+  backdropPalette: CoverPalette? = null,
   content: @Composable () -> Unit,
 ) {
   val darkTheme = usesDarkGlass(themeMode, themeColor)
@@ -325,8 +330,14 @@ fun ListennTheme(
     colorScheme = colorScheme,
     shapes = GlassShapes,
     typography = GlassTypography,
-    content = content,
-  )
+  ) {
+    Surface(
+      modifier = modifier.fillMaxSize().glassBackdrop(backdropPalette),
+      color = Color.Transparent,
+      contentColor = colorScheme.onSurface,
+      content = content,
+    )
+  }
 }
 
 private fun ColorScheme.withGlassNeutrals(dark: Boolean): ColorScheme = if (dark) {

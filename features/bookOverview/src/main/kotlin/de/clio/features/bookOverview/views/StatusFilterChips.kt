@@ -6,11 +6,9 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +32,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.BookId
 import de.clio.core.ui.glassSurface
@@ -55,7 +54,8 @@ internal fun StatusFilterChips(
     modifier = modifier
       .fillMaxWidth()
       .horizontalFadingEdge(scrollState, length = 28.dp)
-      .horizontalScroll(scrollState),
+      .horizontalScroll(scrollState)
+      .padding(horizontal = 2.dp, vertical = 5.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -83,7 +83,6 @@ internal fun StatusFilterChips(
         )
       }
     }
-    Spacer(modifier = Modifier.width(8.dp))
   }
 }
 
@@ -94,11 +93,12 @@ private fun Modifier.horizontalFadingEdge(
   .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
   .drawWithContent {
     drawContent()
-    val lengthPx = length.toPx()
-    val canScrollBackward = scrollState.value > 0
-    val canScrollForward = scrollState.value < scrollState.maxValue
+    val lengthPx = length.toPx().coerceAtMost(size.width / 2f)
+    val isLtr = layoutDirection == LayoutDirection.Ltr
+    val fadeLeft = if (isLtr) scrollState.canScrollBackward else scrollState.canScrollForward
+    val fadeRight = if (isLtr) scrollState.canScrollForward else scrollState.canScrollBackward
 
-    if (canScrollBackward) {
+    if (fadeLeft) {
       drawRect(
         brush = Brush.horizontalGradient(
           colors = listOf(Color.Transparent, Color.Black),
@@ -110,7 +110,7 @@ private fun Modifier.horizontalFadingEdge(
         blendMode = BlendMode.DstIn,
       )
     }
-    if (canScrollForward) {
+    if (fadeRight) {
       drawRect(
         brush = Brush.horizontalGradient(
           colors = listOf(Color.Black, Color.Transparent),
@@ -144,12 +144,12 @@ private fun StatusFilterPill(
     color = Color.Transparent,
     contentColor = colors.onSurface,
     modifier = modifier
-      .height(38.dp)
+      .heightIn(min = 48.dp)
       .glassSurface(shape = CircleShape, tint = tint, opacity = 0.86f, selected = isSelected)
       .semantics { selected = isSelected },
   ) {
     Row(
-      modifier = Modifier.padding(start = 12.dp, end = 8.dp),
+      modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {

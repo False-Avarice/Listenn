@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.clio.core.data.BookSortOrder
+import de.clio.core.ui.GlassDropdownMenu
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.core.strings.R as StringsR
 
@@ -39,7 +40,7 @@ internal fun SortOrderIcon(
       )
     }
 
-    SmoothDropdownMenu(
+    GlassDropdownMenu(
       expanded = expanded,
       onDismissRequest = { expanded = false },
     ) {

@@ -58,6 +58,7 @@ import coil.compose.AsyncImage
 import de.clio.core.data.Book
 import de.clio.core.data.BookId
 import de.clio.core.ui.GlassBottomSheet
+import de.clio.core.ui.coverGlassSurface
 import de.clio.core.ui.formatTime
 import de.clio.core.ui.icons.ClioIcons
 import de.clio.features.playbackScreen.BookPlayDialogViewState
@@ -377,20 +378,13 @@ private fun QueueBookItemRow(
   trailingContent: (@Composable () -> Unit)? = null,
 ) {
   val shape = MaterialTheme.shapes.medium
-  val backgroundColor = if (isSelected) {
-    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-  } else {
-    Color.Transparent
-  }
-
   val topPadding = if (isCurrentPlaying) 2.dp else 8.dp
   val bottomPadding = if (isCurrentPlaying) 6.dp else 8.dp
 
   Row(
     modifier = modifier
       .fillMaxWidth()
-      .clip(shape)
-      .background(backgroundColor)
+      .coverGlassSurface(cover = book.content.coverUrl, shape = shape, selected = isSelected)
       .combinedClickable(
         onClick = onClick,
         onLongClick = onLongClick,

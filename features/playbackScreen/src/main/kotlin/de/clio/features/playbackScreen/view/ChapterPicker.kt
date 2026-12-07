@@ -92,8 +92,16 @@ internal fun ChapterPicker(
   ) {
     AnimatedVisibility(
       visibleState = visibility,
-      enter = fadeIn(tween(220)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.92f, transformOrigin = pivot),
-      exit = fadeOut(tween(150)) + scaleOut(tween(150, easing = FastOutSlowInEasing), targetScale = 0.95f, transformOrigin = pivot),
+      enter = fadeIn(tween(240)) + scaleIn(
+        tween(300, easing = FastOutSlowInEasing),
+        initialScale = 0.78f,
+        transformOrigin = pivot,
+      ),
+      exit = fadeOut(tween(170)) + scaleOut(
+        tween(220, easing = FastOutSlowInEasing),
+        targetScale = 0.82f,
+        transformOrigin = pivot,
+      ),
     ) {
       ChapterList(
         chapterName = chapterName,
