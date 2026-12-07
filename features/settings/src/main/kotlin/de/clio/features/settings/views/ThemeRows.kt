@@ -656,10 +656,7 @@ internal fun SelectionRow(
   onClick: () -> Unit,
 ) {
   GlassListItem(
-    onClick = {
-      onClick()
-    }
-      .fillMaxWidth(),
+    onClick = onClick,
     leadingContent = if (leadingIcon != null) {
       {
         Icon(
