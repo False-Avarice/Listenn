@@ -104,7 +104,11 @@ private object CoverPalettes {
       }
       editor.commit()
     } catch (_: IOException) {
-      runCatching { editor.abort() }
+      try {
+        editor.abort()
+      } catch (_: IOException) {
+        // A failed cache write should still leave the palette available in memory.
+      }
     }
   }
 
